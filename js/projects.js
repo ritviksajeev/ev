@@ -145,6 +145,7 @@
       ],
       actions: [
         { label: 'Open the almond page', href: '../almond/' },
+        { label: 'Download for Chrome', href: '../almond/almond-0.1.0.zip' },
       ],
     },
     'watchparty': {
