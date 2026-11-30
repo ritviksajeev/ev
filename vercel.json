@@ -43,16 +43,6 @@
       "permanent": true
     },
     {
-      "source": "/almond/almond-0.1.0.zip",
-      "destination": "/almond/almond-1.0.0.zip",
-      "permanent": false
-    },
-    {
-      "source": "/almond/almond-0.2.0.zip",
-      "destination": "/almond/almond-1.0.0.zip",
-      "permanent": false
-    },
-    {
       "source": "/clipped/buy",
       "destination": "/clipped/buy/",
       "permanent": true
