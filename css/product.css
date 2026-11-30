@@ -1393,3 +1393,5 @@ html.reveal-on .alm-mem-mock.is-in .alm-mem-panel { animation: almRise 0.7s var(
 .alm-fine ul { display: grid; gap: 6px; margin-top: 10px; }
 .alm-fine li { position: relative; padding-left: 18px; font-size: 14px; color: var(--white-dim); }
 .alm-fine li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); opacity: 0.7; }
+.plan.soon .plan-price b { opacity: 0.55; }
+.plan.soon .plan-badge { transform: rotate(4deg); }
