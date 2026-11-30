@@ -593,7 +593,7 @@ html.reveal-on .shelf.is-in .slab {
 }
 .slab:nth-child(1) { --i: 0; } .slab:nth-child(2) { --i: 1; } .slab:nth-child(3) { --i: 2; }
 .slab:nth-child(4) { --i: 3; } .slab:nth-child(5) { --i: 4; } .slab:nth-child(6) { --i: 5; }
-.slab:nth-child(7) { --i: 6; }
+.slab:nth-child(7) { --i: 6; } .slab:nth-child(8) { --i: 7; }
 html.reveal-on .shelf.is-in .slab:hover,
 html.reveal-on .shelf.is-in .slab:focus-visible,
 .slab:hover {
@@ -669,7 +669,7 @@ html.reveal-on .shelf.is-in .slab:focus-visible,
   color: var(--c2);
   white-space: nowrap;
 }
-/* seven covers, one family */
+/* eight covers, one family */
 .slab.t-violet {
   --f: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 16px), linear-gradient(120deg, #7c4ff0, #3f1d9e);
   --t: linear-gradient(180deg, #5a31c8, #8f6cf7);
@@ -706,6 +706,11 @@ html.reveal-on .shelf.is-in .slab:focus-visible,
   --f: linear-gradient(90deg, rgba(11, 7, 20, 0.5) 0 12px, transparent 12px) 10px 7px / 26px 7px repeat-x, linear-gradient(90deg, rgba(11, 7, 20, 0.5) 0 12px, transparent 12px) 10px calc(100% - 7px) / 26px 7px repeat-x, radial-gradient(ellipse 50% 160% at 80% 50%, rgba(220, 214, 255, 0.32), transparent 70%), linear-gradient(120deg, #8a78f0, #4c3aa8);
   --t: linear-gradient(180deg, #4c3aa8, #a493ff);
   --s: #32247a;
+}
+.slab.t-almond {   /* an almond: a soft shell, a seam down the middle */
+  --f: radial-gradient(ellipse 34% 120% at 74% 46%, rgba(220, 214, 255, 0.3), transparent 70%), linear-gradient(104deg, transparent 0 42%, rgba(13, 11, 20, 0.32) 42% 42.6%, transparent 42.6%), radial-gradient(circle at 70% 30%, rgba(13, 11, 20, 0.25) 0 2px, transparent 3px) 0 0 / 22px 22px, linear-gradient(128deg, #a493ff, #5a45c6);
+  --t: linear-gradient(180deg, #5a45c6, #b4a5ff);
+  --s: #3a2a90;
 }
 
 /* --------- METHOD --------- */

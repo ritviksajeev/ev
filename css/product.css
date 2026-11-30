@@ -1195,3 +1195,120 @@ html.is-ready .pd-stk { scale: 1; transition: scale 1s var(--ease-spring) 0.35s;
 .legal-body b { color: var(--white); font-weight: 500; }
 .legal-body ul { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; }
 .legal-body a { color: var(--purple-bright); text-decoration: underline; text-underline-offset: 3px; }
+
+/* --------- MOCK: almond, holding a link --------- */
+.alm-mock {
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(13, 13, 17, 0.96), rgba(5, 5, 7, 0.96));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(138, 120, 240, 0.08);
+}
+.alm-mock-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--white-line); background: rgba(255, 255, 255, 0.015); }
+.alm-mock-brand { display: flex; align-items: center; gap: 8px; }
+.alm-mock-logo { width: 20px; }
+.alm-mock-brand b { font-size: 14px; font-weight: 600; letter-spacing: -0.05em; }
+.alm-mock-brand i { width: 4px; height: 4px; margin: 6px 0 0 -6px; border-radius: 50%; background: var(--purple-bright); box-shadow: 0 0 8px var(--purple-bright); }
+.alm-mock-win { display: flex; gap: 6px; }
+.alm-mock-win i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.13); }
+.alm-mock-body { padding: clamp(20px, 2.4vw, 28px); }
+.alm-mock-title { font-size: clamp(32px, 3.2vw, 44px); font-weight: 400; line-height: 0.92; letter-spacing: -0.06em; text-transform: uppercase; }
+.alm-mock-title .serif { font-size: 1.08em; letter-spacing: -0.03em; text-transform: none; color: var(--purple-bright); }
+.alm-mock-lead { margin-top: 10px; font-size: 13px; color: var(--white-dim); }
+.alm-mock-lead b { color: var(--white); font-weight: 500; }
+.alm-mock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.012)), var(--bg-1);
+}
+.alm-mock-verdict { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: #dc2626; color: #fff; box-shadow: 0 0 22px rgba(220, 38, 38, 0.35); font-family: var(--font-mono); font-size: 9px; font-weight: 500; letter-spacing: 1.3px; text-transform: uppercase; }
+.alm-mock-verdict::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.alm-mock-head { font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; }
+.alm-mock-prompt { align-self: stretch; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--white-line); font-family: var(--font-mono); font-size: 11.5px; line-height: 1.75; color: var(--white-dim); }
+.alm-mock-prompt mark { color: var(--white); background: rgba(248, 113, 113, 0.16); box-shadow: inset 0 -1.5px 0 rgba(248, 113, 113, 0.9); border-radius: 3px; padding: 0 2px; }
+.alm-mock-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.alm-mock-acts span { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--glass-border); font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; letter-spacing: 1.3px; text-transform: uppercase; color: var(--white); }
+.alm-mock-acts .on { background: var(--white); border-color: var(--white); color: var(--ink); }
+
+/* --------- almond: the live checker --------- */
+.alm-checker { padding: clamp(18px, 2.4vw, 30px); }
+.alm-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.02); }
+.alm-tab { height: 34px; padding: 0 16px; border-radius: 999px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 1.4px; text-transform: uppercase; color: var(--white-dim); transition: color 0.3s, background 0.3s; }
+.alm-tab:hover { color: var(--white); }
+.alm-tab[aria-selected="true"] { color: var(--ink); background: var(--white); }
+/* both tabs share one grid cell, so switching never changes the height and nothing below jumps */
+.alm-panels { display: grid; }
+.alm-panels > .alm-panel { grid-area: 1 / 1; min-width: 0; }
+.alm-panel[hidden] { display: block; visibility: hidden; pointer-events: none; }
+.alm-help { margin-bottom: 12px; font-size: 14px; line-height: 1.65; color: var(--white-dim); }
+.alm-help b { color: var(--white); font-weight: 500; }
+.alm-input {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 14px 16px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--white);
+  background: var(--bg-0);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  outline: none;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.3s var(--ease-out);
+}
+.alm-input::placeholder { color: var(--white-faint); }
+.alm-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(138, 120, 240, 0.16); }
+.alm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
+.alm-link { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 1.4px; text-transform: uppercase; color: var(--white-faint); transition: color 0.3s; }
+.alm-link:hover { color: var(--purple-bright); }
+.alm-result { margin-top: 22px; }
+.alm-result:empty { display: none; }
+.alm-src { color: var(--purple-bright); text-decoration: underline; text-underline-offset: 3px; }
+
+/* the result, as almond-ui.js draws it */
+.al-result-card { padding: clamp(18px, 2.2vw, 26px); border-radius: 20px; }
+.al-verdict { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; letter-spacing: 1.4px; text-transform: uppercase; white-space: nowrap; }
+.al-verdict::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.al-verdict.al-level-high { color: #fff; background: #dc2626; box-shadow: 0 0 22px rgba(220, 38, 38, 0.35); }
+.al-verdict.al-level-medium { color: var(--warn); box-shadow: inset 0 0 0 1px rgba(255, 204, 106, 0.4); }
+.al-verdict.al-level-low { color: var(--lavender); box-shadow: inset 0 0 0 1px rgba(180, 165, 255, 0.4); }
+.al-verdict.al-level-none { color: var(--ok); box-shadow: inset 0 0 0 1px rgba(106, 255, 154, 0.3); }
+.al-headline { margin-top: 12px; font-size: clamp(18px, 1.7vw, 22px); font-weight: 500; line-height: 1.25; letter-spacing: -0.03em; text-transform: none; }
+.al-explain { margin-top: 6px; font-size: 15px; line-height: 1.6; color: var(--white-dim); }
+.al-label { margin: 18px 0 8px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--white-faint); }
+.al-prompt { padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--white-line); background: rgba(255, 255, 255, 0.02); font-family: var(--font-mono); font-size: 13px; line-height: 1.75; color: var(--white-dim); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.al-mark { color: var(--white); border-radius: 3px; padding: 1px 2px; background: rgba(248, 113, 113, 0.16); box-shadow: inset 0 -1.5px 0 rgba(248, 113, 113, 0.9); }
+.al-level-low .al-mark { background: rgba(138, 120, 240, 0.18); box-shadow: inset 0 -1.5px 0 var(--purple-bright); }
+.al-hidden { border-color: rgba(180, 165, 255, 0.25); }
+.al-details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--white-line); font-size: 13.5px; color: var(--white-dim); }
+.al-details summary { width: max-content; cursor: pointer; font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--white-faint); transition: color 0.3s; }
+.al-details summary:hover { color: var(--white); }
+.al-details ul { display: grid; gap: 8px; margin-top: 12px; }
+.al-details li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.al-details p { margin-top: 10px; }
+.al-details .al-rule { padding: 0; border: 0; background: none; font-size: 11px; color: var(--white-faint); }
+.al-safe { margin-top: 14px; padding: 16px 20px; border-radius: 20px; }
+.al-safe .al-label { margin-top: 0; color: var(--ok); opacity: 0.8; }
+.al-safe-text { font-family: var(--font-mono); font-size: 13px; line-height: 1.7; color: var(--white); overflow-wrap: anywhere; }
+.alm-summary { font-size: clamp(18px, 1.7vw, 22px); font-weight: 500; letter-spacing: -0.03em; }
+.alm-summary-sub { margin-top: 4px; font-size: 14.5px; color: var(--white-dim); }
+.alm-memories { display: grid; gap: 10px; margin-top: 16px; }
+.alm-memory { padding: 16px 18px; border-radius: 18px; }
+.alm-memory-text { margin-top: 10px; font-size: 15px; line-height: 1.55; color: var(--white); }
+.alm-memory-why { margin-top: 4px; font-size: 13.5px; color: var(--white-faint); }
+.alm-fine { margin-top: 14px; }
+.alm-fine summary { cursor: pointer; font-family: var(--font-mono); font-size: 9.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--white-faint); }
+.alm-fine summary:hover { color: var(--white); }
+.alm-fine ul { display: grid; gap: 6px; margin-top: 10px; }
+.alm-fine li { position: relative; padding-left: 18px; font-size: 14px; color: var(--white-dim); }
+.alm-fine li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); opacity: 0.7; }

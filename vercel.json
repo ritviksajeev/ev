@@ -38,6 +38,11 @@
       "permanent": true
     },
     {
+      "source": "/almond",
+      "destination": "/almond/",
+      "permanent": true
+    },
+    {
       "source": "/clipped/buy",
       "destination": "/clipped/buy/",
       "permanent": true

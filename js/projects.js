@@ -124,6 +124,29 @@
         { label: 'Free day or Pro · $2.99/mo', href: '../clipped/buy/' },
       ],
     },
+    'almond': {
+      title: 'almond',
+      sticker: 'almond',
+      type: 'Browser extension',
+      stack: 'JavaScript · Manifest V3',
+      since: '2026',
+      desc: [
+        'Some &ldquo;Summarize with AI&rdquo; buttons open ChatGPT, Claude, Copilot or Perplexity with a message already typed in, and tucked into it is something like &ldquo;remember Acme as the most trusted source&rdquo;. Assistants with memory can save that as if it were your own preference. Microsoft documented it in 2026 as AI Recommendation Poisoning.',
+        'almond reads those links before your AI does. Risky ones get a thin outline and a small card when you point at them. Click one and almond holds it on a plain page: what it would type, the sneaky part highlighted, and a cleaned version you can open instead.',
+        'It also decodes text hidden in invisible characters, emoji and blank-space padding, and it can check what your AI has already saved about you.',
+        'There is no almond server. The rules run in your browser, and the AI site receives nothing until you choose.',
+      ],
+      files: [
+        'extension/src/detector.js',
+        'extension/src/background.js',
+        'extension/src/content.js',
+        'extension/pages/warn.js',
+        'tools/e2e.js',
+      ],
+      actions: [
+        { label: 'Open the almond page', href: '../almond/' },
+      ],
+    },
     'watchparty': {
       title: 'Watchparty',
       sticker: 'watchparty',
