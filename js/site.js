@@ -271,6 +271,17 @@
               <rect x="98" y="150" width="32" height="8" rx="4" fill="${P2}" stroke="none"/>
             </g>`,
     },
+    almond: {   // an almond, seam and all
+      cut: '<path d="M100 22C130 52 152 92 147 129C143 162 123 180 100 180C77 180 57 162 53 129C48 92 70 52 100 22Z" transform="rotate(34 100 101)"/>',
+      art: `<g transform="rotate(34 100 101)">
+              <path d="M100 22C130 52 152 92 147 129C143 162 123 180 100 180C77 180 57 162 53 129C48 92 70 52 100 22Z" fill="${P1}"/>
+              <path d="M100 40C112 78 115 130 101 166" fill="none" stroke="${DEEP}" stroke-width="6"/>
+              <path d="M77 82C69 104 68 132 78 153" fill="none" stroke="${LAV}" stroke-width="9"/>
+              <circle cx="124" cy="104" r="5" fill="${DEEP}" stroke="none"/>
+              <circle cx="127" cy="132" r="5" fill="${DEEP}" stroke="none"/>
+              <circle cx="118" cy="78" r="4" fill="${DEEP}" stroke="none"/>
+            </g>`,
+    },
     watchparty: {   // two screens, one frame
       cut: '<rect x="22" y="34" width="114" height="80" rx="15"/><rect x="64" y="86" width="114" height="80" rx="15"/>',
       art: `<rect x="22" y="34" width="114" height="80" rx="15" fill="${DEEP}"/>
@@ -361,7 +372,7 @@
   // --------------------------------------------
   const MENU_PAGES = [
     { key: 'home',    label: 'Home',    note: 'start',      href: '',          r: -7 },
-    { key: 'work',    label: 'Work',    note: '10 on shelf', href: 'projects/', r: 5 },
+    { key: 'work',    label: 'Work',    note: '11 on shelf', href: 'projects/', r: 5 },
     { key: 'contact', label: 'Say hi',  note: 'reach me',   href: 'contact/',  r: -4 },
     { key: 'resume',  label: 'R\u00e9sum\u00e9',  note: 'one page',   href: 'resume/',   r: 6 },
   ];
@@ -370,6 +381,7 @@
     { key: 'spice',      label: 'Spice',          href: 'spice/',      r: 7 },
     { key: 'qres',       label: 'Qres',           href: 'qres/',       r: -4 },
     { key: 'clipped',    label: 'clipped',        href: 'clipped/',    r: 5 },
+    { key: 'almond',     label: 'almond',         href: 'almond/',     r: -5 },
     { key: 'watchparty', label: 'Watchparty',     href: 'watchparty/', r: 6 },
     { key: 'tracker',    label: 'Tracker',        href: 'valorant/',   r: 4 },
   ];
@@ -1362,7 +1374,7 @@
     };
     const ITEMS = [
       { group: 'Pages', label: 'Home', hint: 'start here', stk: 'home', key: 'home', run: go('') },
-      { group: 'Pages', label: 'Work', hint: 'all ten projects', stk: 'work', key: 'work', run: go('projects/') },
+      { group: 'Pages', label: 'Work', hint: 'all eleven projects', stk: 'work', key: 'work', run: go('projects/') },
       { group: 'Pages', label: 'Say hi', hint: 'contact', stk: 'contact', key: 'contact', words: 'email discord message', run: go('contact/') },
       { group: 'Pages', label: 'Résumé', hint: 'one page, printable', stk: 'resume', key: 'resume', words: 'resume cv hire internship', run: go('resume/') },
       { group: 'Projects', label: 'AiS', hint: 'anti-cheat for AI agents', stk: 'ais', key: 'ais', words: 'sandbox security agent', run: go('ais/') },
@@ -1370,6 +1382,7 @@
       { group: 'Projects', label: 'Qres', hint: 'one key, new resolution', stk: 'qres', key: 'qres', words: 'stretched resolution hotkey', run: go('qres/') },
       { group: 'Projects', label: 'clipped', hint: 'Twitch clips to YouTube Shorts', stk: 'clipped', key: 'clipped', words: 'shorts youtube twitch clips captions autopilot', run: go('clipped/') },
       { group: 'Projects', label: 'Get clipped', hint: 'a free day, or Pro for $2.99 a month', stk: 'clipped', words: 'buy price licence key free pro monthly subscribe', run: go('clipped/buy/') },
+      { group: 'Projects', label: 'almond', hint: 'stops AI links planting ads in your AI', stk: 'almond', key: 'almond', words: 'ai memory poisoning prompt injection chatgpt claude summarize security extension checker', run: go('almond/') },
       { group: 'Projects', label: 'Watchparty', hint: 'same frame, two couches', stk: 'watchparty', key: 'watchparty', words: 'watch together youtube twitch netflix', run: go('watchparty/') },
       { group: 'Projects', label: 'Pixel cat', hint: 'the one stalking your cursor', stk: 'cat', words: 'cat pet', run: go('projects/#pixel-cat') },
       { group: 'Projects', label: 'Valorant tracker', hint: 'outdated', stk: 'tracker', key: 'tracker', words: 'val rank', run: go('valorant/') },

@@ -17,6 +17,7 @@ Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 | `/ais`               | `ais/index.html`        |
 | `/qres`              | `qres/index.html`       |
 | `/resume`            | `resume/index.html`     |
+| `/almond`            | `almond/index.html`     |
 | `/sketch`            | `sketch/` (built, see below) |
 | anything else        | `404.html`              |
 
@@ -75,6 +76,11 @@ their own repositories:
 
 Each keeps a `latest.json` next to its page with the current version, so the
 page and the release can be kept in step without editing markup.
+
+`/almond` has a live checker on the page. `js/almond-detector.js` and
+`js/almond-ui.js` are copied from the almond extension (`extension/src/detector.js`
+and `extension/src/ui.js`); copy them again when the extension's rules change.
+`js/almond.js` is the page's own glue.
 
 ## Sketch Fighter
 
