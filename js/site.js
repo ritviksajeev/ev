@@ -1382,7 +1382,7 @@
       { group: 'Projects', label: 'Qres', hint: 'one key, new resolution', stk: 'qres', key: 'qres', words: 'stretched resolution hotkey', run: go('qres/') },
       { group: 'Projects', label: 'clipped', hint: 'Twitch clips to YouTube Shorts', stk: 'clipped', key: 'clipped', words: 'shorts youtube twitch clips captions autopilot', run: go('clipped/') },
       { group: 'Projects', label: 'Get clipped', hint: 'a free day, or Pro for $2.99 a month', stk: 'clipped', words: 'buy price licence key free pro monthly subscribe', run: go('clipped/buy/') },
-      { group: 'Projects', label: 'almond', hint: 'stops AI links planting ads in your AI', stk: 'almond', key: 'almond', words: 'ai memory poisoning prompt injection chatgpt claude summarize security extension checker', run: go('almond/') },
+      { group: 'Projects', label: 'almond', hint: 'stops AI links planting ads in your AI', stk: 'almond', key: 'almond', words: 'ai memory poisoning prompt injection chatgpt gemini claude copilot summarize clean memories security extension checker download', run: go('almond/') },
       { group: 'Projects', label: 'Watchparty', hint: 'same frame, two couches', stk: 'watchparty', key: 'watchparty', words: 'watch together youtube twitch netflix', run: go('watchparty/') },
       { group: 'Projects', label: 'Pixel cat', hint: 'the one stalking your cursor', stk: 'cat', words: 'cat pet', run: go('projects/#pixel-cat') },
       { group: 'Projects', label: 'Valorant tracker', hint: 'outdated', stk: 'tracker', key: 'tracker', words: 'val rank', run: go('valorant/') },

@@ -83,9 +83,10 @@ and `extension/src/ui.js`); copy them again when the extension's rules change.
 `js/almond.js` is the page's own glue.
 
 The extension download is `almond/almond-<version>.zip`, built with
-`npm run package` in the almond repo. For a new version, drop in the new zip
-and update the two download links on `almond/index.html` and the one in
-`js/projects.js`.
+`npm run package` in the almond repo. For a new version, drop in the new zip,
+update the two download links on `almond/index.html` and the one in
+`js/projects.js`, and point the old zips' redirects in `vercel.json` at the new
+file, so download links already shared keep working.
 
 ## Sketch Fighter
 

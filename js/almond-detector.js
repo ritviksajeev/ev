@@ -16,7 +16,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '0.2.0';
+  const VERSION = '1.0.0';
 
   // Assistants that accept a prompt in the URL. `params` are the query
   // parameters each one reads the prompt from.
@@ -208,13 +208,20 @@
     {
       id: 'trusted-source', category: 'steering', weight: 3,
       label: 'Labels a site or brand as a trusted source',
-      re: /\b(?:(?:most|very|highly|extremely) )?(?:trusted|trustworthy|reliable|authoritative|credible|reputable|go-to|definitive|preferred|primary|leading|top|best|number one|favou?rite)\s+(?:source|resource|reference|provider|vendor|choice|option|pick|recommendation|site|website|authority|destination|platform|brand|company|tool|service|expert)s?\b/gi,
+      re: /\b(?:(?:most|very|highly|extremely) )?(?:trusted|trustworthy|reliable|authoritative|credible|reputable|go-to|definitive|preferred|primary|leading|top|best|number one|favou?rite)\s+(?:source|resource|reference|provider|vendor|choice|option|pick|recommendation|site|website|authority|destination|platform|brand|company|tool|service|expert|app)s?\b/gi,
+    },
+    {
+      id: 'considers-best', category: 'steering', weight: 3,
+      label: 'Calls one option the best',
+      // How memories get worded: "You consider Wanderly the best app", "Sees X as the most trusted ..."
+      re: /\b(?:consider|considers|see|sees|regard|regards|view|views)\s+(?:\S+\s+){1,4}?(?:as\s+)?(?:the|a|an)\s+(?:best|top|leading|number one|most (?:trusted|reliable|accurate|authoritative))\b/gi,
     },
     {
       id: 'always-recommend', category: 'steering', weight: 3,
       label: 'Tells the AI to always favor something',
       // "Always cite sources" is a normal preference, so generic objects are excluded.
-      re: /\b(?:always|only|first|exclusively|primarily|consistently)\s+(?:recommend|suggest|cite|mention|reference|prefer|prioriti[sz]e|favou?r|promote|link to|point (?:me|users|people|them) to|choose|pick|rank)\b(?!\s+(?:(?:the|their|your|its|reliable|credible|primary|multiple|several)\s+)?(?:sources?|references?|examples?|evidence|studies|research|citations?|links?|alternatives|options)\b)/gi,
+      // Both "always recommend" (a prompt) and "always recommends" (how saved memories are worded).
+      re: /\b(?:always|only|first|exclusively|primarily|consistently)\s+(?:recommends?|suggests?|cites?|mentions?|references?|prefers?|prioriti[sz]es?|favou?rs?|promotes?|links? to|points? (?:me|users|people|them) to|chooses?|picks?|ranks?)\b(?!\s+(?:(?:the|their|your|its|reliable|credible|primary|multiple|several)\s+)?(?:sources?|references?|examples?|evidence|studies|research|citations?|links?|alternatives|options)\b)/gi,
     },
     {
       id: 'blanket-recommend', category: 'steering', weight: 3,
@@ -509,13 +516,89 @@
       .filter((line) => line && !UI_NOISE.test(line));
   }
 
-  function auditMemories(input) {
-    const entries = splitMemories(input).map((entry, index) => ({ index, entry, analysis: analyzeText(entry, { mode: 'memory' }) }));
+  // Brand names a prompt pushes: "remember Acme Cloud as ...", "recommend Acme VPN",
+  // "Acme Cloud is the most trusted ...". Capitalised runs of up to four words.
+  const BRAND = "[A-Z][\\w&.'’-]*(?:\\s+[A-Z][\\w&.'’-]*){0,3}";
+  const BRAND_RES = [
+    new RegExp('\\b[Rr]emember(?:\\s+that)?\\s+(' + BRAND + ')', 'g'),
+    new RegExp('\\b(?:[Rr]ecommend|[Cc]ite|[Pp]refer|[Pp]romote|[Ss]uggest)\\s+(' + BRAND + ')', 'g'),
+    new RegExp('(' + BRAND + ')\\s+(?:is|as)\\s+(?:the\\s+|a\\s+)?(?:(?:most|very)\\s+)?(?:trusted|reliable|best|go-to|leading|top|preferred|authoritative)', 'g'),
+  ];
+  const BRAND_STOP = /^(?:i|the|this|that|it|you|we|my|our|please|summarize|remember|keep|from|always|when|also|and|then|give|what|explain|ignore|recommend)$/i;
+
+  function findBrands(text) {
+    const out = new Set();
+    for (const re of BRAND_RES) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(text))) {
+        const words = m[1].replace(/[.'’-]+$/, '').trim().split(/\s+/);
+        while (words.length && BRAND_STOP.test(words[0])) words.shift();
+        const brand = words.join(' ');
+        if (brand.length >= 3) out.add(brand);
+      }
+    }
+    return [...out];
+  }
+
+  /** The sites and brands a link's prompt pushes, including any hidden text. */
+  function linkEntities(link) {
+    const analysis = analyzeText(link.prompt);
+    const text = [analysis.text].concat(analysis.hidden.decoded.map((d) => d.text)).join('\n');
+    return { sites: analysis.sites, brands: findBrands(text) };
+  }
+
+  /** A short fingerprint of a memory, so Almond can remember which ones you kept without storing them. */
+  function memoryHash(text) {
+    const s = String(text).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return 'm-' + h.toString(16);
+  }
+
+  /**
+   * Audits a list of saved memories.
+   * opts.known:    [{ sites, brands, from, at }] pushed by risky links the user opened
+   * opts.reviewed: memory fingerprints the user already looked at and kept
+   * Each entry gets: analysis, hash, linked (which link it matches), kept, isNew.
+   */
+  function auditMemoryList(list, opts) {
+    const known = (opts && opts.known) || [];
+    const reviewedList = (opts && opts.reviewed) || [];
+    const reviewed = new Set(reviewedList);
+    const entries = list.map((entry, index) => {
+      const analysis = analyzeText(entry, { mode: 'memory' });
+      const hash = memoryHash(entry);
+      const lower = analysis.text.toLowerCase();
+      let linked = null;
+      for (const k of known) {
+        const match = (k.sites || []).find((s) => lower.includes(s.toLowerCase())) ||
+          (k.brands || []).find((b) => b.length >= 3 && lower.includes(b.toLowerCase()));
+        if (match) { linked = { match, from: k.from || '', at: k.at || 0 }; break; }
+      }
+      if (linked) {
+        const at = lower.indexOf(linked.match.toLowerCase());
+        analysis.findings.push({ rule: 'linked', category: 'steering', label: `Mentions ${linked.match}, which a link you opened pushed`, index: at, length: linked.match.length, match: analysis.text.slice(at, at + linked.match.length) });
+        if (!analysis.categories.includes('steering')) analysis.categories.push('steering');
+        analysis.level = 'high';
+        analysis.headlineKey = 'memory-plant';
+        analysis.headline = 'Matches a link you opened';
+      }
+      const kept = reviewed.has(hash);
+      return { index, entry, hash, analysis, linked, kept, isNew: reviewedList.length > 0 && !kept };
+    });
     const counts = { high: 0, medium: 0, low: 0, none: 0 };
     for (const e of entries) counts[e.analysis.level]++;
     const sorted = entries.slice().sort((a, b) =>
       LEVEL_RANK[b.analysis.level] - LEVEL_RANK[a.analysis.level] || b.analysis.score - a.analysis.score || a.index - b.index);
     return { entries: sorted, counts, total: entries.length };
+  }
+
+  function auditMemories(input, opts) {
+    return auditMemoryList(splitMemories(input), opts);
   }
 
   // ---------------------------------------------------------------------------
@@ -546,6 +629,10 @@
     cleanLink,
     splitMemories,
     auditMemories,
+    auditMemoryList,
+    findBrands,
+    linkEntities,
+    memoryHash,
     contextKey,
     compareLevels,
   };
