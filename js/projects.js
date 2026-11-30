@@ -121,7 +121,7 @@
       ],
       actions: [
         { label: 'Open the clipped page', href: '../clipped/' },
-        { label: 'Free day or Pro · $2.99/mo', href: '../clipped/buy/' },
+        { label: 'Free day with ads · Pro soon', href: '../clipped/buy/' },
       ],
     },
     'almond': {
