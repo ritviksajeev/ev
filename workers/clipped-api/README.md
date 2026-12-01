@@ -8,6 +8,9 @@ the pages on evzero.org find it through `clipped/api.json` in this repo.
 Free plan limits (100,000 requests a day) are far more than clipped needs, and the
 free plan allows commercial use.
 
+**Live:** `https://clipped-api.evzero.workers.dev` (account `evzero`), with the signing key
+and the Upstash settings set as Worker secrets. The steps below are how it was set up.
+
 ## One-time setup
 
 1. **Storage.** Make a free Redis database at [upstash.com](https://upstash.com)
@@ -18,9 +21,9 @@ free plan allows commercial use.
 3. **Deploy.** Either:
    - **From GitHub (recommended):** My Profile → API Tokens → Create Token → template
      **Edit Cloudflare Workers** → create, and copy it. In GitHub, `ev` → Settings →
-     Secrets and variables → Actions, add secrets `CLOUDFLARE_API_TOKEN` (the token)
-     and `CLOUDFLARE_ACCOUNT_ID` (Workers & Pages → Account details). Then Actions →
-     **clipped-api** → Run workflow. Every later push to `main` that touches the server
+     Secrets and variables → Actions, add the secret `CLOUDFLARE_API_TOKEN` (the token;
+     the account id is already in `wrangler.toml`). Then Actions → **clipped-api** →
+     Run workflow. Every later push to `main` that touches the server
      redeploys it.
    - **From your computer:** `cd workers/clipped-api && npm ci && npx wrangler login && npx wrangler deploy`.
 
@@ -37,9 +40,9 @@ free plan allows commercial use.
    ```json
    { "api": "https://clipped-api.<your-subdomain>.workers.dev/clipped" }
    ```
-   From then on the app's **Get a free day** and the evzero.org pages use it. Also add
-   the repository variable `CLIPPED_API_URL` = `https://clipped-api.<your-subdomain>.workers.dev`
-   so each deploy checks the live server.
+   From then on the app's **Get a free day** and the evzero.org pages use it. Each
+   deploy then checks the live server (`CLIPPED_API_URL`, a repository variable, if
+   the address ever changes).
 
 ## Payments (Pro)
 
