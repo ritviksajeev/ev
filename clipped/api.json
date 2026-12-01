@@ -1,4 +1,4 @@
 {
-  "api": "",
-  "_": "Where the clipped licence server lives: https://clipped-api.<subdomain>.workers.dev/clipped once it's deployed (see workers/clipped-api/README.md). The app and the clipped pages read this; empty means not live yet."
+  "api": "https://clipped-api.evzero.workers.dev/clipped",
+  "_": "Where the clipped licence server lives (Cloudflare Worker, workers/clipped-api). The app and the clipped pages read this; empty means not live yet."
 }

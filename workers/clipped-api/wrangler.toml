@@ -4,6 +4,8 @@
 # Settings → Variables and Secrets); see README.md. keep_vars stops a deploy from
 # wiping the ones set there.
 name = "clipped-api"
+# Not a secret: it only says which Cloudflare account the Worker belongs to.
+account_id = "45e477439719bd72a42ef10feef300d8"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
