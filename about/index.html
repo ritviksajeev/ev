@@ -27,10 +27,11 @@
     window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
   <link rel="icon" type="image/png" href="../assets/favicon.png"/>
   <link rel="preload" href="../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="../assets/fonts/Estrella.woff" as="font" type="font/woff" crossorigin/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/v4.css?v=4.10"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.13"/>
 </head>
 <body data-page="about">
 
@@ -40,11 +41,17 @@
     <div class="bg-vignette"></div>
   </div>
 
+  <!-- Loader: a blank screen that asks about sound on a fresh visit -->
+  <div class="boot" aria-hidden="true"></div>
+
   <!-- Top bar -->
   <header class="top">
     <a class="name" href="../" aria-label="Ritvik, home">{ r }</a>
 
     <div class="top-r">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Turn sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4h3.4L11.6 5.6v12.8L6.9 14.6H3.5z" fill="currentColor"/><g class="snd-on" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.7 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="snd-off" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
     <button class="mode" type="button" data-mode aria-label="Switch to light mode">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
     </button>
@@ -159,6 +166,6 @@
     </article>
   </dialog>
   <noscript><style>html.is-booting .top,html.is-booting .about *{opacity:1!important;transform:none!important;translate:none!important}.cz,.ab-sticker,.ab-chev{display:none}.ab-name span,.ab-pfp{filter:none!important;opacity:1!important}</style></noscript>
-  <script src="../js/v4.js?v=4.10"></script>
+  <script src="../js/v4.js?v=4.13"></script>
 </body>
 </html>

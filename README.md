@@ -1,6 +1,6 @@
 # evzero.org
 
-Personal site and project hub of Ritvik (evzero). Home and About are v4; the other pages are still v3.1 until they are redone.
+Personal site and project hub of Ritvik (evzero). Every public page is v4 (`css/v4.css` + `js/v4.js`); the old v3 look is gone.
 
 Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 
@@ -11,14 +11,11 @@ Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 | `evzero.org`         | `index.html`            |
 | `/about`             | `about/index.html`      |
 | `/projects`          | `projects/index.html`   |
-| `/contact`, `/resume` | forward to `/about`    |
-| `/watchparty`        | `watchparty/index.html` |
-| `/valorant`          | `valorant/index.html`   |
-| `/spice`             | `spice/index.html`      |
-| `/ais`               | `ais/index.html`        |
-| `/qres`              | `qres/index.html`       |
-| `/almond`            | `almond/index.html`     |
-| `/sketch`            | `sketch/` (built, see below) |
+| `/almond` `/clipped` `/securelabs` `/spice` `/qres` `/watchparty` | `<name>/index.html` |
+| `/sketch` `/valorant` | discontinued projects: a short page with samples |
+| `/clipped/buy` `/free` `/privacy` `/terms` `/refunds` | `clipped/<page>/index.html` |
+| `/clipped/download/windows` | starts the installer download |
+| `/ais`               | forwards to `/securelabs` (AiS was renamed; its repo README links here) |
 | anything else        | `404.html`              |
 
 ## File layout
@@ -27,115 +24,87 @@ Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 website-evzero/
 ├── index.html              ← home (v4): sticker logo, quote, release card, player, socials
 ├── about/index.html        ← about (v4): picture and name under glass, bio, socials
-├── projects/index.html     ← sticker picker + index rows + case file
-├── watchparty/index.html   ← room, player, extension
-├── valorant/index.html     ← tracker (marked outdated)
-├── ais/ spice/ qres/       ← product pages (share css/product.css)
-├── contact/ resume/        ← tiny pages that forward to /about
-├── 404.html
+├── projects/index.html     ← projects (v4): the big word, then a spiral of cards (or a list)
+├── almond/ clipped/ securelabs/ spice/ qres/ watchparty/  ← project pages (v4)
+├── sketch/ valorant/       ← discontinued projects (v4), samples in assets/projects/
+├── clipped/buy free privacy terms refunds download/windows/  ← clipped's own pages (v4)
+├── ais/                    ← forwards to /securelabs
+├── 404.html                ← v4, root paths because it is served at any depth
 ├── css/
-│   ├── site.css            ← tokens, curtain + welcome, top bar, sticker menu, chapter dock,
-│   │                         panels, reveals, buttons, glow cards, footer, cat, cursor
-│   ├── v4.css              ← v4 (home, about): tokens, silk, glass menu, deck, player, about
-│   ├── projects.css  watchparty.css  valorant.css
-│   ├── product.css         ← /ais, /spice, /qres + their app mock-ups
+│   ├── v4.css              ← every public page: tokens, silk, metal menu and pills, sound gate,
+│   │                         deck, player, about, projects spiral, project pages, pricing, legal
 │   └── common.css          ← frozen v2 sheet, only the sealed page still links it
 ├── js/
-│   ├── v4.js               ← v4: theme, silk shader, liquid metal, menu, deck, player, glass reveal
-│   ├── site.js             ← curtain, smooth scroll, cursor, menu, command palette, dock,
-│   │                         stickers, warp field, panels, scroll motion, sound, build log
-│   ├── cat.js              ← pixel cat state machine
-│   ├── projects.js         ← project copy + the case-file viewer
-│   ├── watchparty.js  player-web.js  valorant.js
-│   ├── common.js           ← frozen v2 script, only the sealed page still links it
-│   └── vendor/lenis.min.js ← smooth scrolling (Lenis 1.3.26, MIT)
+│   ├── v4.js               ← every public page: theme, silk shader, liquid metal, menu, deck,
+│   │                         sound gate and click sounds, player, glass reveal, projects spiral
+│   ├── watchparty.js  player-web.js  ← the Watchparty room
+│   ├── clipped-free.js     ← the free day ads and key (clipped/free)
+│   ├── clipped-buy.js      ← Pro checkout with Razorpay, not wired up until Pro is on sale
+│   └── common.js           ← frozen v2 script, only the sealed page still links it
 ├── tools/
 │   ├── seal.mjs            ← encrypts a sealed page's contents (see Notes)
 │   └── serve.py            ← local preview server: no caching, 404.html for unknown paths
 ├── assets/
 │   ├── favicon.png         ← the tab icon every page links to
 │   ├── og*.png             ← link-preview images (1200×630) for Discord, LinkedIn, X
-│   └── ais-review.webp     ← screenshot on the AiS page
+│   ├── fonts/              ← Mofugu (titles) and Estrella (the name on About, letters r i t v k only)
+│   └── projects/           ← sample pictures for the discontinued projects
 ├── api/                    ← clipped licence server: handlers (api/clipped) + shared code (api/_lib)
 ├── workers/clipped-api/    ← runs that server on Cloudflare Workers (see its README)
 ├── clipped/api.json        ← where the clipped app and pages find the licence server
 ├── CNAME                   ← GitHub Pages custom domain
-├── _redirects              ← Netlify clean-URL redirects
-├── vercel.json             ← Vercel clean-URL config
 └── README.md
 ```
 
 ## Project pages
 
-`/spice` and `/ais` are landing pages only; the applications themselves live in
-their own repositories:
+`/almond`, `/clipped`, `/securelabs`, `/spice`, `/qres` and `/watchparty` are v4 pages: the
+name, one line, one button and three short rows, on `css/v4.css` and
+`js/v4.js` like the rest of the site. They are written by hand; keep them short.
+The pill button is `class="pill" data-pill` (js/v4.js gives it the chrome ring)
+and the mark in the frame comes from `LOGOS` in js/v4.js.
 
-| Page    | Source repo                                   |
-|---------|-----------------------------------------------|
-| `/spice`| <https://github.com/ritviksajeev/spice>       |
-| `/ais`  | <https://github.com/ritviksajeev/ais>         |
+`/watchparty` is the app itself: `js/watchparty.js` and `js/player-web.js` run the
+room, so keep their element ids when editing the page.
 
-Each keeps a `latest.json` next to its page with the current version, so the
-page and the release can be kept in step without editing markup.
+`/clipped` subpages are v4 too: `buy` is the pricing page, `free` is the page the
+app opens for a free day (run by `js/clipped-free.js`), the legal pages keep their
+text word for word, and `download/windows` starts the installer.
 
-`/almond` has a live checker on the page. `js/almond-detector.js` and
-`js/almond-ui.js` are copied from the almond extension (`extension/src/detector.js`
-and `extension/src/ui.js`); copy them again when the extension's rules change.
-`js/almond.js` is the page's own glue.
+`/spice/latest.json` is read by the Spice app to offer updates: keep it, and keep its `url` pointing at the GitHub release.
+Source repos: <https://github.com/ritviksajeev/spice>, <https://github.com/ritviksajeev/Qres>.
 
-The extension download is `almond/almond-<version>.zip`, built with
+The almond download is `almond/almond-<version>.zip`, built with
 `npm run package` in the almond repo. For a new version, drop in the new zip
-and update the two download links on `almond/index.html` and the one in
-`js/projects.js`. GitHub Pages can't redirect files, so links to an old zip
+and update the download link on `almond/index.html`. GitHub Pages can't redirect files, so links to an old zip
 stop working once it's removed; share `evzero.org/almond/` rather than the zip.
 
 ## Sketch Fighter
 
-`sketch-fighter/` is the source of a separate app (Flask + Phaser). `sketch/` is
-its static web build, served at `/sketch/`; regenerate it with
-`npm run build:web` in `sketch-fighter/frontend` (never edit `sketch/` by hand).
-See `sketch-fighter/README.md`.
-
 ## Notes & TODOs
 
-- Look: ink black, warm off-white type, one iris accent (tokens at the top of
-  `css/site.css`). Fonts are Geist, Geist Mono and Instrument Serif (the
-  italic accent phrase in big titles is `.accent`).
-- Every public page shares the same head, top bar and footer markup. Change
-  one, change them all.
-- Projects: each one is a row in `projects/index.html` (status and version
-  live there as `data-status` / `data-kind` / `data-version`) plus an entry in
-  `PROJECTS` in `js/projects.js` (the prose, files and buttons). The stickers
-  are drawn by `STICKERS` in `js/site.js`; put one anywhere with
-  `<span data-sticker="ais"></span>`.
+- Look: v4 is Dongle + Mofugu on black or white silk, dashed frames, solid
+  chrome pills. Keep copy short and lowercase.
+- Buttons: `class="pill" data-pill` is the chrome pill; `data-pill="18"` makes
+  a card with 18px corners in the same chrome (the Pro plan). Prices with
+  `data-roll` roll their digits in.
+- Projects: each one is a card (`li.pj-card`) in `projects/index.html` with
+  `data-status` / `data-ver` and a link; discontinued ones add `is-gone`, which
+  greys their mark. The marks are `LOGOS` in `js/v4.js` (flat lines in the
+  text colour, one iris accent), placed with `data-sticker="<key>"`.
+- Scrolling is our own (`initScroll` in `js/v4.js`): the wheel eases, `#`
+  links glide, and a thin rail with a pill replaces the browser's scrollbar.
+  Project pages scroll inside `.pp` (so the top can fade under the bar).
+- Music: the player's songs are in `assets/music/` (128 kbps, evened out to
+  the same loudness), listed in `TRACKS` in `js/v4.js`.
 - Preview locally with `python tools/serve.py` (port 8765). It sends
   no-cache headers so a normal reload always shows your latest edit, and
   serves `404.html` for missing pages like GitHub Pages does.
-- Command palette: Ctrl/Cmd + K or the search button in the top bar. Its
-  entries are the `ITEMS` list in `initPalette` in `js/site.js`.
-- Sound: off by default, toggled from the top bar and remembered per visitor.
-  Every sound is synthesised in `SFX` in `js/site.js`; there are no audio files.
-- Build log: the homepage pulls the latest public commits from GitHub
-  (`REPOS` in `initBuildLog`), two per repo, cached 20 minutes per visitor.
 - Link previews: every page carries Open Graph / Twitter tags pointing at
-  `assets/og.png` (AiS, Spice and Qres have their own).
-- The menu and the chapter dock are built by `site.js`: the menu from
-  `MENU_PAGES` / `MENU_PROJECTS`, the dock from every `data-chapter="Name"`
-  section on the page.
+  `assets/og.png` (almond, clipped, Spice and Qres have their own).
 - CSS/JS links carry a `?v=` cache-buster. After editing a stylesheet or
   script, bump the number on every link to that file so visitors don't get a
   stale cached copy next to new HTML.
-- Motion hooks (in `site.js` / `site.css`): `data-split` (letter blur-in),
-  `data-lit` (words light up on scroll), `.reveal` + `d1`–`d7` (rise + unblur;
-  `.glow` cards tip up), `data-scrub` (slide / rise / zoom / depth with scroll),
-  `.line-mask > .line` + `.intro-fade` (play when the curtain lifts),
-  `data-warp` (star field), `.glow` (border lights up near the cursor),
-  `data-count`, `data-flip`, `data-scramble`, `data-marquee`,
-  `data-magnetic`, `data-cursor-label="View"`.
-- Page curtain: every page has a `.loader` that shows the `evzero` mark while
-  it loads and sweeps in on page changes. The first homepage view of a
-  session (sessionStorage `evz-welcomed`) plays `evzero` -> `WELCOME` on it
-  before lifting; the welcome markup lives only in `index.html`.
 - Sealed pages: a page can ship as just a password gate plus one encrypted
   blob (`<script id="seal">`). Everything behind the gate (markup, styles,
   script) is AES-GCM encrypted with a PBKDF2 key from the password, which is
@@ -144,11 +113,6 @@ See `sketch-fighter/README.md`.
   `node tools/seal.mjs open <page>/index.html .private/<page>` then
   `node tools/seal.mjs seal .private/<page> <page>/index.html`.
   `.private/` is git-ignored: never commit the opened files.
-- Page-to-page scrolling: each page's `<main class="page panel-group">` and
-  `<footer class="site-footer panel">` sit inside `<div class="panels">`, and
-  every top-level `<section>` in main has the `panel` class. Panels pin once
-  their bottom reaches the screen bottom and the next one slides over them.
-  Keep `position: fixed` things (the case file, toasts) *outside* `.panels`.
 
 ---
 

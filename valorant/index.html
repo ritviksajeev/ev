@@ -1,368 +1,114 @@
 <!DOCTYPE html>
-<html lang="en" data-root="../">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="theme-color" content="#09090b"/>
-  <meta name="description" content="EvZero Valorant Tracker: search a Riot ID and see rank, stats and recent matches. Outdated build."/>
-  <title>EvZero / Valorant Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0a0b"/>
+  <meta name="description" content="A Valorant tracker: rank and recent matches from a Riot ID. Discontinued."/>
+  <title>Valorant tracker · EvZero</title>
   <link rel="canonical" href="https://evzero.org/valorant/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="EvZero"/>
-  <meta property="og:title" content="EvZero / Valorant Tracker"/>
-  <meta property="og:description" content="EvZero Valorant Tracker: search a Riot ID and see rank, stats and recent matches. Outdated build."/>
+  <meta property="og:title" content="Valorant tracker · EvZero"/>
+  <meta property="og:description" content="A Valorant tracker: rank and recent matches from a Riot ID. Discontinued."/>
   <meta property="og:url" content="https://evzero.org/valorant/"/>
   <meta property="og:image" content="https://evzero.org/assets/og.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image" content="https://evzero.org/assets/og.png"/>
-  <script>(function(d){var h=d.documentElement;h.classList.add('js');window.evzFailsafe=setTimeout(function(){h.classList.add('is-ready')},7000)})(document);</script>
+  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+    try{t=localStorage.getItem('evz-theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    h.setAttribute('data-theme',t);
+    if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
+    try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
+    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
   <link rel="icon" type="image/png" href="../assets/favicon.png"/>
+  <link rel="preload" href="../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/site.css?v=3.5"/>
-  <link rel="stylesheet" href="../css/valorant.css?v=3.5"/>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.13"/>
 </head>
-<body data-page="tracker">
+<body data-page="product">
 
-  <!-- Page curtain -->
-  <div class="loader" aria-hidden="true">
-    <div class="loader-brand">evzero</div>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-base"></div>
+    <canvas class="bg-silk"></canvas>
+    <div class="bg-vignette"></div>
   </div>
 
-  <!-- Top bar (site.js builds the sticker menu and the chapter dock) -->
-  <header class="topbar">
-    <a href="../" class="brand" data-transition>evzero</a>
-    <div class="topbar-right">
-      <nav class="topnav" aria-label="Primary">
-        <a href="../projects/" data-transition><span data-scramble>Work</span></a>
-        <a href="../about/" data-transition><span data-scramble>About</span></a>
-      </nav>
-      <div class="topbar-tools">
-        <button class="palette-btn" type="button" aria-label="Search the site">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <button class="sound-btn" type="button" aria-pressed="false" aria-label="Turn sound on">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></svg>
-        </button>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-magnetic="0.2">
-          <span class="menu-btn-label">Menu</span>
-          <span class="menu-btn-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
+  <!-- Loader: a blank screen that asks about sound on a fresh visit -->
+  <div class="boot" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="top">
+    <a class="name" href="../" aria-label="Ritvik, home">{ r }</a>
+
+    <div class="top-r">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Turn sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4h3.4L11.6 5.6v12.8L6.9 14.6H3.5z" fill="currentColor"/><g class="snd-on" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.7 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="snd-off" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
+    <button class="mode" type="button" data-mode aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" data-menu aria-label="Site">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-items">
+        <span class="menu-word" aria-hidden="true"><span>menu</span><span class="menu-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+        <span class="sr-only" data-menu-sr>Open menu</span>
+      </button>
+      <div class="menu-items" id="menu-items">
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../projects/" aria-current="true">Projects</a></li>
+          <li><a href="../about/">About me</a></li>
+        </ul>
       </div>
+    </nav>
     </div>
   </header>
 
-  <div class="panels">
-  <main class="val-page panel">
+  <main class="pp is-gone" data-pp>
 
-    <!-- ============================================
-         Hero + search
-         ============================================ -->
-    <section class="section val-hero">
-      <div class="warp" data-warp></div>
-      <div class="section-inner val-hero-inner">
-        <div class="eyebrow centered reveal"><a href="../projects/" data-transition>Work</a> / Tracker</div>
-        <h1 class="display-lg reveal d1">Valorant <span class="accent title-accent">tracker.</span></h1>
-        <p class="val-tagline reveal d2">
-          Search a Riot ID. See rank, recent form and a full match log.
-          <span class="val-tagline-dim">Data via Henrik&rsquo;s API.</span>
-        </p>
-        <div class="val-outdated reveal d2"><span class="chip old">Outdated</span><span>This build isn&rsquo;t being kept up to date, so ranks and match data may be stale or missing.</span></div>
-
-        <div class="val-favs reveal d3" id="val-favs" hidden>
-          <span class="val-favs-label">Saved</span>
-          <div class="val-favs-list" id="val-favs-list"></div>
-        </div>
-
-        <form class="val-search reveal d3" id="val-search" autocomplete="off">
-          <div class="val-search-row">
-            <div class="val-input-wrap val-input-name">
-              <span class="val-input-label">Name</span>
-              <input
-                id="val-name"
-                class="input val-input"
-                type="text"
-                placeholder="Player"
-                maxlength="16"
-                spellcheck="false"
-                required
-              />
-            </div>
-            <div class="val-input-hash">#</div>
-            <div class="val-input-wrap val-input-tag">
-              <span class="val-input-label">Tag</span>
-              <input
-                id="val-tag"
-                class="input val-input"
-                type="text"
-                placeholder="NA1"
-                maxlength="5"
-                spellcheck="false"
-                required
-              />
-            </div>
-            <div class="val-input-wrap val-input-region">
-              <span class="val-input-label">Region</span>
-              <select id="val-region" class="input val-input val-select">
-                <option value="ap">AP</option>
-                <option value="na">NA</option>
-                <option value="eu">EU</option>
-                <option value="kr">KR</option>
-                <option value="latam">LATAM</option>
-                <option value="br">BR</option>
-              </select>
-            </div>
-            <button id="val-search-btn" class="btn val-search-btn" type="submit">
-              <span class="btn-label">Search</span>
-              <span class="arrow">&rarr;</span>
-            </button>
-          </div>
-
-          <div class="val-status" id="val-status" role="status" aria-live="polite">
-            <span class="val-status-dot idle"></span>
-            <span class="val-status-text">Idle</span>
-          </div>
-        </form>
+    <section class="pp-hero">
+      <div class="pp-copy">
+        <a class="pp-crumb" href="../projects/">projects</a>
+        <h1 class="pp-name keep-case" style="--fit:8">Valorant tracker</h1>
+        <p class="pp-line">rank cards from a riot id.</p>
+        <p class="pp-meta"><span class="pp-chip">discontinued</span><span>web</span></p>
+        <p class="pp-note">no longer running.</p>
       </div>
+      <div class="pp-frame" aria-hidden="true"><span data-sticker="tracker"></span></div>
     </section>
 
-    <!-- ============================================
-         Dashboard (profile + stats + matches) — hidden until a search lands
-         ============================================ -->
-    <div class="val-dashboard hidden" id="val-dashboard">
-      <div class="val-dashboard-inner">
+    <section class="pp-sec" id="what" aria-labelledby="h-what">
+      <h2 class="pp-h" id="h-what">what it did</h2>
+      <ol class="pp-rows">
+        <li><span class="pp-n">01</span><span class="pp-t">search</span><span class="pp-d">type any riot id.</span></li>
+        <li><span class="pp-n">02</span><span class="pp-t">rank</span><span class="pp-d">current rank and how it moved.</span></li>
+        <li><span class="pp-n">03</span><span class="pp-t">matches</span><span class="pp-d">recent games, agents and maps.</span></li>
+      </ol>
+    </section>
 
-        <!-- Profile / rank card. PFP square sits left of identity like an
-             avatar, ranks stay on the right, action buttons + recent-agent
-             below the meta chips. No more giant background portrait. -->
-        <div class="val-profile glass" id="val-profile">
-          <div class="val-profile-content">
+    <footer class="pp-foot">
+      <nav aria-label="More"><a href="../projects/">all projects</a></nav>
+      <span>built from zero.</span>
+    </footer>
 
-            <img class="val-pfp" id="val-pfp" alt="" width="96" height="96"/>
-
-            <div class="val-identity">
-              <div class="val-identity-label eyebrow plain">Profile</div>
-              <div class="val-identity-name">
-                <span class="val-name" id="val-name-display">&mdash;</span><span class="val-tag" id="val-tag-display"></span>
-              </div>
-              <div class="val-identity-meta" id="val-identity-meta">
-                <span class="val-meta-chip" id="val-level">Level &mdash;</span>
-                <span class="val-meta-chip" id="val-region-display">Region &mdash;</span>
-                <span class="val-meta-chip val-recent-agent" id="val-recent-agent" hidden>
-                  <span class="val-recent-agent-label-inline">Last agent:</span>
-                  <img class="val-recent-agent-img" id="val-recent-agent-img" alt="" title="" width="22" height="22"/>
-                </span>
-                <span class="val-meta-chip val-updated-chip" id="val-updated" hidden>
-                  <span class="val-updated-label">Updated</span>
-                  <span id="val-updated-time">just now</span>
-                </span>
-              </div>
-              <div class="val-identity-actions">
-                <button type="button" class="val-chip-btn" id="val-share" title="Copy link to this profile">
-                  <span class="val-chip-btn-icon" aria-hidden="true">
-                    <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M11.5 1.5a2.5 2.5 0 1 0 -2.48 2.76L5.97 5.97A2.5 2.5 0 1 0 5.97 10.03l3.05 1.71A2.5 2.5 0 1 0 9.62 10.76L6.57 9.05a2.5 2.5 0 0 0 0 -2.1l3.05 -1.71a2.5 2.5 0 0 0 1.88 .76Z"/></svg>
-                  </span>
-                  <span class="val-chip-btn-label" id="val-share-label">Share</span>
-                </button>
-                <button type="button" class="val-chip-btn" id="val-fav" title="Save this player to quick-access list">
-                  <span class="val-chip-btn-icon" aria-hidden="true">
-                    <svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M8 1.5l1.93 4.07L14.5 6.27l-3.4 3.13.86 4.6L8 11.85 4.04 14l.86-4.6L1.5 6.27l4.57-.7L8 1.5Z"/></svg>
-                  </span>
-                  <span class="val-chip-btn-label" id="val-fav-label">Save</span>
-                </button>
-                <button type="button" class="val-chip-btn val-live-btn" id="val-live-toggle" title="Auto-refresh every 30s — refreshes match list, stats, and rank">
-                  <span class="val-live-dot" aria-hidden="true"></span>
-                  <span class="val-chip-btn-label" id="val-live-label">Go Live</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="val-ranks">
-              <div class="val-rank-block">
-                <div class="val-rank-label">Current</div>
-                <div class="val-rank-body">
-                  <img class="val-rank-icon" id="val-rank-icon" alt="" width="72" height="72"/>
-                  <div class="val-rank-text">
-                    <div class="val-rank-tier" id="val-rank-tier">Unranked</div>
-                    <div class="val-rank-rr" id="val-rank-rr">&mdash; RR</div>
-                  </div>
-                </div>
-              </div>
-              <div class="val-rank-block">
-                <div class="val-rank-label">Peak</div>
-                <div class="val-rank-body">
-                  <img class="val-rank-icon" id="val-peak-icon" alt="" width="72" height="72"/>
-                  <div class="val-rank-text">
-                    <div class="val-rank-tier" id="val-peak-tier">&mdash;</div>
-                    <div class="val-rank-rr" id="val-peak-meta">&mdash;</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Mode filter pills -->
-        <div class="val-mode-bar" id="val-mode-bar" role="tablist" aria-label="Match mode filter">
-          <button type="button" class="val-mode-pill active" role="tab" aria-selected="true" data-mode="competitive">Competitive</button>
-          <button type="button" class="val-mode-pill" role="tab" aria-selected="false" data-mode="unrated">Unrated</button>
-          <button type="button" class="val-mode-pill" role="tab" aria-selected="false" data-mode="deathmatch">Deathmatch</button>
-          <button type="button" class="val-mode-pill" role="tab" aria-selected="false" data-mode="swiftplay">Swiftplay</button>
-          <button type="button" class="val-mode-pill" role="tab" aria-selected="false" data-mode="">All modes</button>
-        </div>
-
-        <!-- Session summary -->
-        <div class="val-session glass" id="val-session" hidden>
-          <div class="val-session-head">
-            <div class="eyebrow plain">Today&rsquo;s session</div>
-            <span class="val-session-sub" id="val-session-sub">&mdash;</span>
-          </div>
-          <div class="val-session-row">
-            <div class="val-session-stat"><div class="val-session-label">Games</div><div class="val-session-value" id="val-session-games">&mdash;</div></div>
-            <div class="val-session-stat"><div class="val-session-label">W&ndash;L</div><div class="val-session-value" id="val-session-wl">&mdash;</div></div>
-            <div class="val-session-stat"><div class="val-session-label">Net RR</div><div class="val-session-value" id="val-session-rr">&mdash;</div></div>
-            <div class="val-session-stat"><div class="val-session-label">Streak</div><div class="val-session-value" id="val-session-streak">&mdash;</div></div>
-            <div class="val-session-stat val-session-form"><div class="val-session-label">Form</div><div class="val-session-value" id="val-session-form">&mdash;</div></div>
-          </div>
-        </div>
-
-        <!-- Stat tiles -->
-        <div class="val-stats-head">
-          <div class="eyebrow plain">Recent form <span class="val-stats-range" id="val-stats-range">/ last 20 matches</span></div>
-        </div>
-        <div class="val-stats" id="val-stats">
-          <div class="val-stat"><div class="val-stat-label">Win rate</div><div class="val-stat-value" data-stat="winrate">&mdash;</div></div>
-          <div class="val-stat"><div class="val-stat-label">K / D / A</div><div class="val-stat-value" data-stat="kda">&mdash;</div></div>
-          <div class="val-stat"><div class="val-stat-label">Headshot %</div><div class="val-stat-value" data-stat="hs">&mdash;</div></div>
-          <div class="val-stat"><div class="val-stat-label">ACS</div><div class="val-stat-value" data-stat="acs">&mdash;</div></div>
-          <div class="val-stat"><div class="val-stat-label">Damage / round</div><div class="val-stat-value" data-stat="dpr">&mdash;</div></div>
-          <div class="val-stat"><div class="val-stat-label">Kills</div><div class="val-stat-value" data-stat="kills">&mdash;</div></div>
-        </div>
-
-        <!-- RR history chart -->
-        <div class="val-rr-head">
-          <div class="eyebrow plain">RR trend <span class="val-rr-range" id="val-rr-range">/ recent competitive</span></div>
-        </div>
-        <div class="val-rr-chart" id="val-rr-chart">
-          <div class="val-rr-empty">No RR history yet.</div>
-        </div>
-
-        <!-- KDA per-match trend chart -->
-        <div class="val-rr-head">
-          <div class="eyebrow plain">KDA trend <span class="val-rr-range" id="val-kda-range">/ per match (oldest → newest)</span></div>
-        </div>
-        <div class="val-rr-chart" id="val-kda-chart">
-          <div class="val-rr-empty">No match data yet.</div>
-        </div>
-
-        <!-- Top agents / maps -->
-        <div class="val-breakdown">
-          <div class="val-breakdown-block">
-            <div class="eyebrow plain">Top agents</div>
-            <div class="val-breakdown-list" id="val-top-agents">
-              <div class="val-breakdown-empty">No match data.</div>
-            </div>
-          </div>
-          <div class="val-breakdown-block">
-            <div class="eyebrow plain">Top maps</div>
-            <div class="val-breakdown-list" id="val-top-maps">
-              <div class="val-breakdown-empty">No match data.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Weapon usage -->
-        <div class="val-weapons-head">
-          <div class="eyebrow plain">Top weapons <span class="val-weapons-range" id="val-weapons-range">/ kills + headshot %</span></div>
-        </div>
-        <div class="val-weapons" id="val-weapons">
-          <div class="val-weapons-empty">No weapon data yet.</div>
-        </div>
-
-        <!-- Match history -->
-        <div class="val-matches-head">
-          <div class="eyebrow plain">Match history</div>
-          <div class="val-matches-count" id="val-matches-count">&mdash;</div>
-          <div class="val-live-indicator" id="val-live-indicator" hidden>
-            <span class="val-live-indicator-dot"></span>
-            <span class="val-live-indicator-text">Live &middot; refreshing</span>
-          </div>
-        </div>
-
-        <div class="val-matches" id="val-matches">
-          <div class="val-matches-empty">No matches loaded yet.</div>
-        </div>
-
+    <!-- Bottom right: the player -->
+    <div class="player" data-player aria-label="Music player">
+      <div class="pl-ctrl">
+        <button type="button" data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+        <button type="button" data-play aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
       </div>
+      <div class="pl-track"><span class="sr-only" aria-live="polite" data-sr></span><div class="pl-marquee" data-marquee aria-hidden="true"></div></div>
+      <div class="pl-time"><span data-now>0:00</span><span class="pl-total">/<span data-total>0:00</span></span></div>
     </div>
-
   </main>
-
-  <!-- Footer -->
-  <footer class="site-footer panel" data-chapter="Say hi">
-    <div class="footer-inner">
-      <div class="kicker"><span class="k-idx"><i class="dot"></i>(&infin;)</span><span class="k-name">Your move</span><span class="k-line"></span><span class="k-meta">evzero.org / valorant</span></div>
-      <div class="footer-top">
-        <div class="footer-cta">
-          <h2 class="footer-title" data-split>Got an idea? <span class="accent">Say hi.</span></h2>
-          <p class="footer-sub reveal">Collabs, bug reports, job offers, cat pictures. I read all of it, and I reply faster than is probably healthy.</p>
-          <div class="reveal d1"><a class="footer-mail" href="mailto:r@evzero.org">r@evzero.org</a></div>
-          <div class="footer-actions reveal d2">
-            <a href="../about/" class="btn shine" data-transition data-magnetic>Start a conversation <span class="arrow">&rarr;</span></a>
-            <a href="../projects/" class="btn ghost" data-transition data-magnetic>All projects <span class="arrow">&rarr;</span></a>
-          </div>
-        </div>
-        <div class="footer-cols reveal d2">
-          <nav class="footer-col" aria-label="Site">
-            <h3>Site</h3>
-            <a href="../" data-transition>Home</a>
-            <a href="../projects/" data-transition>Work</a>
-            <a href="../about/" data-transition>About</a>
-          </nav>
-          <nav class="footer-col" aria-label="Projects">
-            <h3>Projects</h3>
-            <a href="../ais/" data-transition>AiS</a>
-            <a href="../spice/" data-transition>Spice</a>
-            <a href="../qres/" data-transition>Qres</a>
-            <a href="../clipped/" data-transition>clipped</a>
-            <a href="../almond/" data-transition>almond</a>
-            <a href="../watchparty/" data-transition>Watchparty</a>
-            <a href="../projects/#pixel-cat" data-transition>Pixel cat</a>
-          </nav>
-          <nav class="footer-col" aria-label="Elsewhere">
-            <h3>Elsewhere</h3>
-            <a href="https://youtube.com/@evzero" target="_blank" rel="noreferrer noopener">YouTube</a>
-            <a href="https://discord.gg/hrN8ye6nrF" target="_blank" rel="noreferrer noopener">Discord</a>
-            <a href="https://twitch.tv/evzero" target="_blank" rel="noreferrer noopener">Twitch</a>
-            <a href="https://github.com/ritviksajeev" target="_blank" rel="noreferrer noopener">GitHub</a>
-          </nav>
-        </div>
-      </div>
-      <div class="footer-bottom"><span>evzero.org / v3.1</span><span>Built from absolute zero</span><span>&copy; <span data-year>2026</span> evzero</span></div>
-      <div class="wordpill" aria-hidden="true">
-        <span class="wordpill-clip"><span class="wordpill-text" data-fit="rise"><span class="ev">EV</span><span class="zero">ZERO</span></span></span>
-        <span class="toss" data-sticker="cat" style="--x: 12%; --y: 22%; --r: -14deg"></span>
-        <span class="toss" data-sticker="ais" style="--x: 36%; --y: 84%; --r: 9deg; --bd: -2s"></span>
-        <span class="toss" data-sticker="home" style="--x: 61%; --y: 12%; --r: 12deg; --bd: -4s"></span>
-        <span class="toss" data-sticker="spice" style="--x: 88%; --y: 74%; --r: -8deg; --bd: -1s"></span>
-      </div>
-    </div>
-  </footer>
-  </div>
-
-  <!-- Floating toast for share / live feedback (outside the panels) -->
-  <div class="val-toast" id="val-toast" role="status" aria-live="polite" hidden>
-    <span id="val-toast-text">Link copied</span>
-  </div>
-
-  <script src="../js/vendor/lenis.min.js?v=3.5"></script>
-  <script src="../js/site.js?v=3.7"></script>
-  <script src="../js/cat.js?v=3.5"></script>
-  <script src="../js/valorant.js?v=3.5"></script>
+  <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
+  <script src="../js/v4.js?v=4.13"></script>
 </body>
 </html>

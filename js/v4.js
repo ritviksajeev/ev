@@ -1,7 +1,8 @@
 /* ============================================
    EvZero v4
-   Loader, moonlight background, the menu,
-   the "what's new" deck and the player.
+   Loader (and its sound question), the silk
+   background, the menu, the "what's new" deck,
+   the player, small sounds, About and Projects.
    No dependencies.
    ============================================ */
 (function () {
@@ -12,62 +13,58 @@
   const html = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const SCRIPT_SRC = (document.currentScript || document.querySelector('script[src*="v4.js"]') || { src: location.href }).src;
 
   // --------------------------------------------
-  // Stickers (the same die-cut marks as the rest
-  // of the site): `cut` is the white silhouette,
-  // `art` sits on top
+  // Project marks: flat, thick rounded lines in
+  // the text colour with one touch of iris, so
+  // they follow the theme like the rest of v4.
+  // `i` is drawn in ink, `a` in the accent;
+  // fill="currentColor" fills a shape in its colour.
   // --------------------------------------------
-  const INK = '#0d0b14', P1 = '#8a78f0', P2 = '#b4a5ff', LAV = '#dcd6ff', DEEP = '#4c3aa8', WHITE = '#f6f3ee';
-  const STICKERS = {
+  const LOGOS = {
     almond: {
-      cut: '<path d="M100 22C130 52 152 92 147 129C143 162 123 180 100 180C77 180 57 162 53 129C48 92 70 52 100 22Z" transform="rotate(34 100 101)"/>',
-      art: `<g transform="rotate(34 100 101)">
-              <path d="M100 22C130 52 152 92 147 129C143 162 123 180 100 180C77 180 57 162 53 129C48 92 70 52 100 22Z" fill="${P1}"/>
-              <path d="M100 40C112 78 115 130 101 166" fill="none" stroke="${DEEP}" stroke-width="6"/>
-              <path d="M77 82C69 104 68 132 78 153" fill="none" stroke="${LAV}" stroke-width="9"/>
-              <circle cx="124" cy="104" r="5" fill="${DEEP}" stroke="none"/>
-              <circle cx="127" cy="132" r="5" fill="${DEEP}" stroke="none"/>
-              <circle cx="118" cy="78" r="4" fill="${DEEP}" stroke="none"/>
-            </g>`,
+      i: '<path d="M100 26C132 58 150 96 146 130C142 162 122 178 100 178C78 178 58 162 54 130C50 96 68 58 100 26Z" transform="rotate(30 100 102)"/>',
+      a: '<path d="M99 66C108 94 109 124 100 146" transform="rotate(30 100 102)"/>',
     },
     clipped: {
-      cut: '<rect x="50" y="18" width="100" height="164" rx="24" transform="rotate(-8 100 100)"/>',
-      art: `<g transform="rotate(-8 100 100)">
-              <rect x="50" y="18" width="100" height="164" rx="24" fill="${P1}"/>
-              <rect x="64" y="36" width="72" height="96" rx="12" fill="${INK}" stroke="${LAV}" stroke-width="5"/>
-              <path d="M90 66L114 84L90 102Z" fill="${WHITE}" stroke="none"/>
-              <rect x="62" y="144" width="76" height="20" rx="10" fill="${LAV}"/>
-              <rect x="70" y="150" width="22" height="8" rx="4" fill="${DEEP}" stroke="none"/>
-              <rect x="98" y="150" width="32" height="8" rx="4" fill="${P2}" stroke="none"/>
-            </g>`,
+      i: '<rect x="60" y="22" width="80" height="156" rx="20"/><path d="M88 158H112"/>',
+      a: '<path fill="currentColor" d="M88 76L122 98L88 120Z"/>',
     },
-    ais: {
-      cut: '<path d="M100 18L168 43V98C168 141 139 167 100 182C61 167 32 141 32 98V43Z"/>',
-      art: `<path d="M100 18L168 43V98C168 141 139 167 100 182C61 167 32 141 32 98V43Z" fill="${P1}"/>
-            <rect x="64" y="60" width="72" height="72" rx="16" fill="${INK}" stroke="${LAV}" stroke-width="5"/>
-            <circle cx="100" cy="96" r="14" fill="${WHITE}" stroke="none"/>`,
+    securelabs: {
+      i: '<path d="M100 22L158 42V94C158 134 134 162 100 178C66 162 42 134 42 94V42Z"/>',
+      a: '<path d="M89 62V86L71 122C68 129 72 136 80 136H120C128 136 132 129 129 122L111 86V62M82 62H118"/>',
     },
     spice: {
-      cut: '<rect x="28" y="28" width="144" height="144" rx="36"/>',
-      art: `<rect x="28" y="28" width="144" height="144" rx="36" fill="${LAV}"/>
-            <path d="M60 84V60H84M116 60H140V84M60 116V140H84M116 140H140V116" fill="none" stroke-width="9"/>
-            <path d="M100 78V91M100 109V122M78 100H91M109 100H122" fill="none" stroke="${DEEP}" stroke-width="8"/>`,
+      i: '<circle cx="100" cy="100" r="54"/><path d="M100 22V58M100 142V178M22 100H58M142 100H178"/>',
+      a: '<circle fill="currentColor" cx="100" cy="100" r="9"/>',
     },
     qres: {
-      cut: '<rect x="22" y="38" width="156" height="108" rx="18"/><path d="M76 166H124L118 140H82Z"/>',
-      art: `<path d="M76 166H124L118 140H82Z" fill="${DEEP}"/>
-            <rect x="22" y="38" width="156" height="108" rx="18" fill="${P2}"/>
-            <rect x="40" y="55" width="120" height="74" rx="9" fill="${INK}" stroke="none"/>
-            <path d="M70 92H130M83 79L70 92L83 105M117 79L130 92L117 105" fill="none" stroke="${WHITE}"/>`,
+      i: '<rect x="22" y="36" width="156" height="104" rx="16"/><path d="M100 140V168M74 168H126"/>',
+      a: '<path d="M62 88H138M80 70L62 88L80 106M120 70L138 88L120 106"/>',
+    },
+    watchparty: {
+      i: '<path d="M42 120A62 62 0 0 1 152 66M152 66L154 40M152 66L126 64"/><path d="M158 80A62 62 0 0 1 48 134M48 134L46 160M48 134L74 136"/>',
+      a: '<path fill="currentColor" d="M88 76L126 100L88 124Z"/>',
+    },
+    sketch: {
+      i: '<path d="M60 146L134 72L156 94L82 168L54 174Z"/><path d="M122 84L144 106"/>',
+      a: '<path d="M26 64L42 44L58 64L74 44L90 64L106 44"/>',
+    },
+    tracker: {
+      i: '<path d="M100 22L164 96L100 178L36 96Z"/>',
+      a: '<path d="M78 102L100 80L122 102M78 128L100 106L122 128"/>',
     },
   };
-  function sticker(name) {
-    const s = STICKERS[name];
-    return '<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">' +
-      '<g fill="' + WHITE + '" stroke="' + WHITE + '" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">' + s.cut + '</g>' +
-      '<g stroke="' + INK + '" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">' + s.art + '</g></svg>';
+  // ink and acc are any CSS colours; in the page they follow the theme
+  function logo(name, ink = 'currentColor', acc = 'var(--accent)') {
+    const l = LOGOS[name];
+    return '<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" fill="none" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">' +
+      '<g style="stroke:' + ink + ';color:' + ink + '">' + l.i + '</g>' +
+      '<g style="stroke:' + acc + ';color:' + acc + '">' + l.a + '</g></svg>';
   }
+  const STICKERS = LOGOS, sticker = (name) => logo(name);
 
   // --------------------------------------------
   // Loader: the sticker draws itself in the
@@ -180,11 +177,13 @@
       html.classList.remove('is-booting');
       setTimeout(() => html.classList.add('is-ready'), 1500);
     };
-    if (reduceMotion) { finish(); return; }
-    if (!art || html.classList.contains('is-return')) {
+    const ask = !html.classList.contains('is-return');   // a fresh visit: ask about sound
+    if (reduceMotion) { if (ask) await gate(null); finish(); return; }
+    if (!art || !ask) {
       // no logo to draw (or you have seen it already): wait briefly for the
       // fonts so nothing jumps, then let the page in
       await Promise.race([document.fonts ? document.fonts.ready : null, wait(900)]);
+      if (ask) await gate(null);
       requestAnimationFrame(finish);
       return;
     }
@@ -197,6 +196,7 @@
     const svg = await inlineLogo(art);
     if (!svg) {
       await Promise.all([document.fonts ? document.fonts.ready : null, wait(900)]);
+      await gate(null);
       requestAnimationFrame(finish);
       return;
     }
@@ -205,6 +205,7 @@
     await fillUp(svg, () => ((fontsDone ? 1 : 0) + (pageDone ? 1 : 0)) / 2);
     shine();
     await wait(420);
+    await gate($('[data-mark]'));
     requestAnimationFrame(finish);
   }
 
@@ -496,6 +497,7 @@ uniform vec2 u_res;
 uniform float u_time;
 uniform float u_px;
 uniform float u_ring;   // css px of rim around a pill; 0 fills the canvas
+uniform float u_corner; // css px corner radius for a card; 0 means a pill
 uniform vec2 u_tone;    // lift, gain
 uniform float u_split;  // how much the colours part at the edges of a band
 
@@ -527,6 +529,7 @@ void main() {
   float a = 1.0;
   if (u_ring > 0.0) {
     float r = 0.5 * min(sz.x, sz.y);
+    if (u_corner > 0.0) r = min(u_corner, r);
     float sd = length(max(abs(c) - (0.5 * sz - r), 0.0)) - r;
     float aa = 1.0 / u_px;
     a = (1.0 - smoothstep(-aa, 0.0, sd)) * smoothstep(-u_ring - aa, -u_ring, sd);
@@ -560,7 +563,7 @@ void main() {
     });
   }
 
-  function makeMetal(canvas, ring, tone, split) {
+  function makeMetal(canvas, ring, tone, split, corner) {
     const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
     if (!gl) return null;
     const shader = (type, src) => {
@@ -587,6 +590,7 @@ void main() {
     const uRes = u('u_res'), uTime = u('u_time'), uPx = u('u_px'), uTone = u('u_tone');
     gl.uniform1f(u('u_ring'), ring);
     gl.uniform1f(u('u_split'), split == null ? 1 : split);
+    gl.uniform1f(u('u_corner'), corner || 0);
 
     const m = {
       time: 2.8, speed: 0.6, target: 0.6, rest: 0.6, tone,
@@ -609,12 +613,13 @@ void main() {
     };
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      metals.splice(metals.indexOf(m), 1);
+      m.free();
       canvas.dispatchEvent(new Event('metal:lost'));
     });
     // a size change (the menu widening, the theme) redraws at once, even when still
     new ResizeObserver(() => m.draw()).observe(canvas);
     document.addEventListener('evz:theme', () => m.draw());
+    m.free = () => { const i = metals.indexOf(m); if (i >= 0) metals.splice(i, 1); };
     metals.push(m);
     m.draw();
     metalStart();
@@ -628,7 +633,7 @@ void main() {
     canvas.className = 'lm';
     canvas.setAttribute('aria-hidden', 'true');
     menu.prepend(canvas);
-    const m = makeMetal(canvas, 1.5, () => (isLight() ? [0.0, 0.86] : [0.0, 1.0]));
+    const m = makeMetal(canvas, 2, () => [0.0, 1.0]);
     if (!m) { canvas.remove(); return null; }
     menu.classList.add('has-metal');
     canvas.addEventListener('metal:lost', () => { canvas.remove(); menu.classList.remove('has-metal'); });
@@ -636,7 +641,7 @@ void main() {
     const rest = () => { m.target = hover ? 1 : m.rest; };
     menu.addEventListener('pointerenter', () => { hover = true; rest(); });
     menu.addEventListener('pointerleave', () => { hover = false; rest(); menu.style.removeProperty('--mx'); });
-    // the glass catches the light where the pointer is
+    // the face catches a little light where the pointer is
     menu.addEventListener('pointermove', (e) => {
       const r = menu.getBoundingClientRect();
       menu.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
@@ -760,8 +765,8 @@ void main() {
   // --------------------------------------------
   const FEED = [
     { tag: 'new release', title: 'almond v1.0.0', blurb: 'Keeps ads out of your AI’s memory', href: 'almond/', sticker: 'almond' },
-    { tag: 'in alpha', title: 'clipped v0.1.0', blurb: 'Twitch clips in, Shorts out', href: 'clipped/', sticker: 'clipped' },
-    { tag: 'research', title: 'AiS v0.1.6', blurb: 'Anti-cheat for AI agents', href: 'ais/', sticker: 'ais' },
+    { tag: 'in alpha', title: 'clipped v0.2', blurb: 'Twitch clips in, Shorts out', href: 'clipped/', sticker: 'clipped' },
+    { tag: 'shipped', title: 'Qres v1.0.3', blurb: 'Your resolution on a hotkey', href: 'qres/', sticker: 'qres' },
     { tag: 'free download', title: 'Spice v0.1.3', blurb: 'An overlay for gamers', href: 'spice/', sticker: 'spice' },
   ];
   function initFeed() {
@@ -827,17 +832,336 @@ void main() {
   }
 
   // --------------------------------------------
-  // Player (Primal). Three tracks, made live in
-  // the browser with Web Audio: soft pads, an
-  // electric piano, a gentle beat and some vinyl
-  // dust. To play a real song instead, give a
-  // track a `src` (an mp3 in /assets/audio/) and
-  // it uses that file.
+  // Sound. A browser keeps a page silent until
+  // it is touched, so a fresh visit asks on the
+  // loader: "continue" (with sound) or "zzz"
+  // (without). The answer holds while you move
+  // around the site,
+  // and the speaker in the top bar flips it any
+  // time. With sound on the music plays, and the
+  // site answers clicks and hovers with small
+  // sounds, made live with Web Audio.
   // --------------------------------------------
+  const Sound = (() => {
+    let on = false, ac = null, bus = null, dust = null, lastSoft = 0;
+    const hooks = [];
+    try { on = sessionStorage.getItem('evz-sound') === 'on'; } catch (e) { /* private mode */ }
+
+    function ctx() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ac = new AC();
+        bus = ac.createGain();
+        bus.gain.value = 0.55;
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -18;
+        comp.ratio.value = 4;
+        bus.connect(comp);
+        comp.connect(ac.destination);
+        dust = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+        const d = dust.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      return ac;
+    }
+    function tone(type, f0, f1, t, dur, peak, attack) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + (attack || 0.004));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(bus);
+      o.start(t);
+      o.stop(t + dur + 0.03);
+    }
+    function air(t, f0, f1, dur, peak, q) {
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = dust;
+      f.type = 'bandpass';
+      f.Q.value = q || 1.2;
+      f.frequency.setValueAtTime(f0, t);
+      f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f);
+      f.connect(g);
+      g.connect(bus);
+      s.start(t, Math.random() * 0.2);
+      s.stop(t + dur + 0.03);
+    }
+    const note = (base, semis) => base * Math.pow(2, semis / 12);
+    const STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];   // a pentatonic run, one per project
+    const KIT = {
+      hover: (t) => tone('sine', 2000 + Math.random() * 260, 1700, t, 0.035, 0.045),
+      click: (t) => { tone('sine', 820, 420, t, 0.07, 0.2); air(t, 3400, 1800, 0.025, 0.05, 0.8); },
+      open: (t) => { air(t, 480, 2600, 0.22, 0.09); tone('triangle', 520, 780, t + 0.02, 0.12, 0.05); },
+      close: (t) => { air(t, 2600, 480, 0.2, 0.08); tone('triangle', 780, 520, t, 0.1, 0.045); },
+      toggle: (t) => { tone('triangle', 660, 660, t, 0.06, 0.09); tone('triangle', 990, 990, t + 0.06, 0.09, 0.09); },
+      off: (t) => { tone('triangle', 990, 990, t, 0.06, 0.09); tone('triangle', 660, 660, t + 0.06, 0.09, 0.09); },
+      tick: (t, i) => tone('sine', note(660, STEPS[(i || 0) % STEPS.length]), note(660, STEPS[(i || 0) % STEPS.length]), t, 0.09, 0.05),
+      pop: (t, i) => { tone('triangle', note(520, STEPS[(i || 0) % STEPS.length]), note(700, STEPS[(i || 0) % STEPS.length]), t, 0.08, 0.05); },
+      enter: (t) => [0, 4, 7, 11, 14].forEach((n, i) => tone('triangle', note(392, n), note(392, n), t + i * 0.07, 1.1, 0.05, 0.012)),
+    };
+
+    function play(name, arg) {
+      if (!on || document.hidden || !KIT[name] || !ctx()) return;
+      if (ac.state !== 'running') return;   // still waiting for a touch: never queue sounds up
+      if (name === 'hover' || name === 'tick' || name === 'pop') {
+        const now = performance.now();
+        if (now - lastSoft < 45) return;
+        lastSoft = now;
+      }
+      KIT[name](ac.currentTime + 0.005, arg);
+    }
+    function sync() {
+      $$('[data-sound]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+      });
+    }
+    function set(next, opts) {
+      on = !!next;
+      try { sessionStorage.setItem('evz-sound', on ? 'on' : 'off'); } catch (e) { /* private mode */ }
+      if (on) ctx();
+      sync();
+      hooks.forEach((fn) => fn(on, opts || {}));
+    }
+    return { get on() { return on; }, set, play, sync, wake: ctx, onChange: (fn) => hooks.push(fn) };
+  })();
+
+  // the loader asks about sound, once a visit
+  function gate(mark) {
+    // the failsafe already let the page in (a tab opened in the background): don't ask over it
+    if (!html.classList.contains('is-booting')) return Promise.resolve();
+    return new Promise((done) => {
+      clearTimeout(window.evzFailsafe);
+      const g = document.createElement('div');
+      g.className = 'gate' + (mark ? '' : ' is-bare');
+      g.innerHTML = (mark ? '' : '<p class="gate-hi">built from zero.</p>') +
+        '<button class="gate-on pill" type="button" data-sfx="none" aria-label="Continue with sound">continue<span class="gate-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
+        '<button class="gate-off" type="button" data-sfx="none" aria-label="Continue without sound">zzz</button>';
+      if (mark) {
+        const r = mark.getBoundingClientRect();
+        g.style.setProperty('--gate-y', Math.round(Math.min(r.bottom + 30, window.innerHeight - 150)) + 'px');
+      }
+      document.body.appendChild(g);
+      const on = $('.gate-on', g), off = $('.gate-off', g);
+      const metal = pill(on);
+      requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('is-in')));
+      setTimeout(() => on.focus({ preventScroll: true }), 80);
+      let picked = false;
+      const pick = (yes) => {
+        if (picked) return;
+        picked = true;
+        Sound.set(yes, { music: yes });
+        Sound.play('enter');
+        g.classList.remove('is-in');
+        g.classList.add('is-out');
+        setTimeout(() => { if (metal) metal.free(); g.remove(); }, 800);
+        done();
+      };
+      on.addEventListener('click', () => pick(true));
+      off.addEventListener('click', () => pick(false));
+    });
+  }
+
+  // a solid pill in a ring of moving chrome, like the menu: the big buttons
+  // on the project pages, and the sound question
+  function pill(el) {
+    const c = document.createElement('canvas');
+    c.className = 'lm';
+    c.setAttribute('aria-hidden', 'true');
+    el.prepend(c);
+    // data-pill="18" makes a card with 18px corners instead of a pill
+    const m = makeMetal(c, 2, () => [0.0, 1.0], null, parseFloat(el.dataset.pill) || 0);
+    if (!m) { c.remove(); return null; }
+    el.classList.add('has-metal');
+    el.addEventListener('pointerenter', () => { m.target = 1; });
+    el.addEventListener('pointerleave', () => { m.target = m.rest; });
+    return m;
+  }
+  function initPills() {
+    $$('[data-pill]').forEach(pill);
+    // project pages: the sticker in the big frame
+    $$('.pp [data-sticker]').forEach((el) => { if (STICKERS[el.dataset.sticker]) el.innerHTML = sticker(el.dataset.sticker); });
+    // prices roll their digits into place as the page comes in
+    $$('[data-roll]').forEach((el) => {
+      const text = el.textContent;
+      el.setAttribute('aria-label', text);
+      let k = 0;
+      el.innerHTML = [...text].map((ch) => {
+        if (!/\d/.test(ch)) return '<span aria-hidden="true">' + ch + '</span>';
+        const col = Array.from({ length: 10 }, (_, i) => '<i>' + i + '</i>').join('');
+        return '<span class="roll" aria-hidden="true"><span class="roll-c" style="--n:' + ch + ';--k:' + (k++) + '">' + col + '</span></span>';
+      }).join('');
+    });
+    // the page scrolls in its own box (so it can fade under the top bar):
+    // keys like space and page down go to it when nothing else has focus
+    const pp = $('[data-pp]');
+    if (!pp) return;
+    pp.tabIndex = -1;
+    document.addEventListener('keydown', (e) => {
+      const a = document.activeElement;
+      if (a === document.body || a === html || a === null) pp.focus({ preventScroll: true });
+    }, true);
+  }
+
+  // --------------------------------------------
+  // Scrolling: our own. The wheel eases the page
+  // along instead of jumping, # links glide, and
+  // a thin rail with a pill replaces the browser's
+  // scrollbar. Touch keeps its native momentum.
+  // --------------------------------------------
+  function initScroll() {
+    const box = $('[data-pp]');                 // project pages scroll in their own box
+    const el = box || document.scrollingElement || html;
+    const win = !box;
+    const viewH = () => (win ? window.innerHeight : el.clientHeight);
+    const max = () => Math.max(0, el.scrollHeight - viewH());
+    const setTop = (y) => { if (win) window.scrollTo(0, y); else el.scrollTop = y; };
+    html.classList.add('has-sb');
+
+    let cur = el.scrollTop, target = cur, raf = 0, last = 0;
+    function step(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      cur += (target - cur) * (1 - Math.exp(-dt * 8));
+      if (Math.abs(target - cur) < 0.5) cur = target;
+      setTop(cur);
+      raf = cur === target ? 0 : requestAnimationFrame(step);
+    }
+    function glide(y) {
+      target = clamp(y, 0, max());
+      if (reduceMotion) { cur = target; setTop(cur); return; }
+      if (!raf) { cur = el.scrollTop; last = performance.now(); raf = requestAnimationFrame(step); }
+    }
+    // anything else that scrolls the page (keys, drags, scrollTo) wins
+    (win ? window : el).addEventListener('scroll', () => { if (!raf) cur = target = el.scrollTop; paint(); }, { passive: true });
+
+    if (fine) {
+      (win ? window : el).addEventListener('wheel', (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        // a scrollable thing inside the page keeps its own wheel
+        for (let n = e.target; n && n !== el && n !== document.body; n = n.parentElement) {
+          if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+        }
+        if (max() <= 0) return;
+        e.preventDefault();
+        const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? viewH() : 1;
+        glide((raf ? target : el.scrollTop) + e.deltaY * unit);
+      }, { passive: false });
+    }
+    // # links on the page glide to their section
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || a.getAttribute('href').length < 2) return;
+      const to = document.getElementById(a.getAttribute('href').slice(1));
+      if (!to || !el.contains(to)) return;
+      e.preventDefault();
+      const pad = parseFloat(getComputedStyle(to).scrollMarginTop) || 0;
+      glide(to.getBoundingClientRect().top - (win ? 0 : el.getBoundingClientRect().top) + el.scrollTop - pad);
+      history.replaceState(null, '', a.getAttribute('href'));
+    });
+
+    // the rail and its pill
+    const rail = document.createElement('div');
+    rail.className = 'sb';
+    rail.setAttribute('aria-hidden', 'true');
+    rail.innerHTML = '<i class="sb-thumb"></i>';
+    document.body.appendChild(rail);
+    const thumb = rail.firstChild;
+    let idle = 0, th = 0, rh = 0;
+    function paint() {
+      const m = max();
+      rail.classList.toggle('is-off', m <= 4);
+      if (m <= 4) return;
+      rh = rail.clientHeight;
+      th = Math.max(44, rh * viewH() / (m + viewH()));
+      thumb.style.height = th.toFixed(1) + 'px';
+      thumb.style.transform = `translateY(${((el.scrollTop / m) * (rh - th)).toFixed(1)}px)`;
+      rail.classList.add('is-busy');
+      clearTimeout(idle);
+      idle = setTimeout(() => rail.classList.remove('is-busy'), 900);
+    }
+    let grab = null;
+    thumb.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      thumb.setPointerCapture(e.pointerId);
+      grab = { y: e.clientY, top: el.scrollTop };
+      rail.classList.add('is-drag');
+    });
+    thumb.addEventListener('pointermove', (e) => {
+      if (!grab) return;
+      const y = grab.top + (e.clientY - grab.y) * (max() / Math.max(1, rh - th));
+      cancelAnimationFrame(raf); raf = 0;
+      cur = target = clamp(y, 0, max());
+      setTop(cur);
+    });
+    const drop = () => { grab = null; rail.classList.remove('is-drag'); };
+    thumb.addEventListener('pointerup', drop);
+    thumb.addEventListener('pointercancel', drop);
+    rail.addEventListener('pointerdown', (e) => {   // a press on the rail glides there
+      if (e.target !== rail) return;
+      const r = rail.getBoundingClientRect();
+      glide(((e.clientY - r.top - th / 2) / Math.max(1, rh - th)) * max());
+    });
+    // the page growing or shrinking (the spiral's track, a panel opening) redraws the pill
+    const ro = new ResizeObserver(() => paint());
+    (win ? [$('main') || document.body] : [...el.children]).forEach((c) => ro.observe(c));
+    window.addEventListener('resize', paint);
+    paint();
+    rail.classList.remove('is-busy');
+  }
+
+  // small sounds for everything you can press
+  function initSound() {
+    const SEL = 'a[href], button, [role="button"], summary, [data-sfx]';
+    let hovered = null;
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest && e.target.closest(SEL);
+      if (!el || el.closest('[data-sfx="none"]')) return;
+      let kind = el.getAttribute('data-sfx') || 'click';
+      if (el.matches('.menu-btn, .else-btn')) kind = el.getAttribute('aria-expanded') === 'true' ? 'close' : 'open';
+      else if (el.matches('[data-mode]')) kind = 'toggle';
+      Sound.play(kind);
+    }, true);
+    if (fine) {
+      document.addEventListener('pointerover', (e) => {
+        const el = e.target.closest && e.target.closest(SEL);
+        if (!el || el === hovered) return;
+        hovered = el;
+        if (!el.closest('[data-sfx="none"], [data-sfx-hover="none"]')) Sound.play('hover');
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) hovered = null;
+      });
+    }
+    $$('[data-sound]').forEach((b) => b.addEventListener('click', () => {
+      if (Sound.on) { Sound.play('off'); Sound.set(false); }
+      else { Sound.set(true); Sound.play('toggle'); }
+    }));
+    Sound.sync();
+  }
+
+  // --------------------------------------------
+  // Player (Primal): six songs from /assets/music,
+  // all at the same loudness. It keeps its place
+  // (song, time, playing) from page to page.
+  // --------------------------------------------
+  const MUSIC = new URL('../assets/music/', SCRIPT_SRC).href;
   const TRACKS = [
-    { code: 'A1', title: 'built from zero', artist: 'evzero', len: 204, song: 'zero' },
-    { code: 'A2', title: 'sandbox hours', artist: 'evzero', len: 242, song: 'sandbox' },
-    { code: 'A3', title: '3am commit', artist: 'evzero', len: 178, song: 'commit' },
+    { code: 'A1', title: 'ALL THE LOVE', artist: 'Kanye West', file: 'all-the-love', len: 229 },
+    { code: 'A2', title: 'Loser', artist: 'Tame Impala', file: 'loser', len: 223 },
+    { code: 'A3', title: 'Love Hangover', artist: 'JENNIE', file: 'love-hangover', len: 180 },
+    { code: 'B1', title: 'MORNING DEW', artist: 'Beyoncé', file: 'morning-dew', len: 244 },
+    { code: 'B2', title: 'SO GOOD', artist: 'Charlie Jeer', file: 'so-good', len: 154 },
+    { code: 'B3', title: 'VOGUE', artist: 'Don Toliver', file: 'vogue', len: 188 },
   ];
 
   function initPlayer() {
@@ -848,304 +1172,82 @@ void main() {
     const nowEl = $('[data-now]', box);
     const totalEl = $('[data-total]', box);
     const srEl = $('[data-sr]', box);
-
-    let index = 0, playing = false;
-    let ac = null, master, verbIn, delayIn, noise;
-    let cur = null;      // the generated track that is sounding
-    let file = null;     // or an <audio> element for a real song
+    const el = new Audio();
+    el.preload = 'none';
+    let index = 0, want = false, resumeAt = 0, waiting = false;
     const fmt = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-    function label() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('evz-player') || 'null');
+      if (saved && TRACKS[saved.i]) { index = saved.i; resumeAt = saved.t || 0; want = !!saved.p; }
+    } catch (e) { /* nothing saved */ }
+
+    function load() {
       const t = TRACKS[index];
+      el.src = MUSIC + t.file + '.mp3';
       const one = `<span>${t.code}. <b>${t.title}</b> &middot; ${t.artist} &middot;</span>`;
       const half = one + one + one;
       marquee.innerHTML = half + half;
       if (srEl) srEl.textContent = `Track ${t.code}: ${t.title} by ${t.artist}`;
       totalEl.textContent = fmt(t.len);
-      nowEl.textContent = '0:00';
+      nowEl.textContent = fmt(resumeAt);
       if ('mediaSession' in navigator) {
-        try {
-          navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: 'evzero.org' });
-        } catch (e) { /* older browsers */ }
+        try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: 'evzero.org' }); } catch (e) { /* older browsers */ }
       }
     }
-
-    // ---- the synth ----
-    const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    function audio() {
-      if (ac) return true;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      ac = new AC();
-      master = ac.createGain();
-      master.gain.value = 0;
-      const tone = ac.createBiquadFilter();
-      tone.type = 'lowpass';
-      tone.frequency.value = 5200;
-      const comp = ac.createDynamicsCompressor();
-      comp.threshold.value = -20;
-      comp.ratio.value = 3;
-      master.connect(tone);
-      tone.connect(comp);
-      comp.connect(ac.destination);
-
-      // a room
-      const verb = ac.createConvolver();
-      const len = ac.sampleRate * 3;
-      const ir = ac.createBuffer(2, len, ac.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = ir.getChannelData(ch);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-      }
-      verb.buffer = ir;
-      verbIn = ac.createGain();
-      verbIn.gain.value = 0.34;
-      verbIn.connect(verb);
-      verb.connect(master);
-
-      // a tape echo
-      const dly = ac.createDelay(2);
-      const fb = ac.createGain();
-      const dlp = ac.createBiquadFilter();
-      dlp.type = 'lowpass';
-      dlp.frequency.value = 2200;
-      fb.gain.value = 0.34;
-      dly.connect(dlp);
-      dlp.connect(fb);
-      fb.connect(dly);
-      dlp.connect(master);
-      delayIn = ac.createGain();
-      delayIn.gain.value = 0.2;
-      delayIn.connect(dly);
-      delayIn.dly = dly;
-
-      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-      const nd = noise.getChannelData(0);
-      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-      return true;
+    function ui() {
+      const on = !el.paused;
+      box.classList.toggle('is-playing', on);
+      playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     }
-
-    function bus() {
-      const dry = ac.createGain(), wet = ac.createGain(), echo = ac.createGain();
-      dry.connect(master);
-      wet.connect(verbIn);
-      echo.connect(delayIn);
-      return { dry, wet, echo, all: [dry, wet, echo] };
+    // a page opened without a touch may not be allowed to play yet: the first touch starts it
+    function later() {
+      if (waiting) return;
+      waiting = true;
+      const go = () => {
+        waiting = false;
+        ['pointerdown', 'keydown'].forEach((t) => document.removeEventListener(t, go, true));
+        if (want && Sound.on && el.paused) start();
+      };
+      ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, go, true));
     }
-    function hold(g, t, a, level, end, rel) {
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(level, t + a);
-      g.gain.setValueAtTime(level, Math.max(t + a, end));
-      g.gain.linearRampToValueAtTime(0, end + rel);
+    function start() {
+      el.volume = 0.72;
+      const p = el.play();
+      if (p) p.catch(later);
     }
-
-    function pad(o, notes, t, dur) {
-      notes.forEach((m) => {
-        [-7, 7].forEach((det) => {
-          const osc = ac.createOscillator();
-          osc.type = 'sawtooth';
-          osc.frequency.value = mtof(m);
-          osc.detune.value = det;
-          const f = ac.createBiquadFilter();
-          f.type = 'lowpass';
-          f.Q.value = 0.6;
-          f.frequency.setValueAtTime(420, t);
-          f.frequency.linearRampToValueAtTime(1050, t + dur * 0.55);
-          f.frequency.linearRampToValueAtTime(520, t + dur + 1);
-          const g = ac.createGain();
-          hold(g, t, 1.1, 0.016, t + dur, 1.6);
-          osc.connect(f); f.connect(g); g.connect(o.dry); g.connect(o.wet);
-          osc.start(t); osc.stop(t + dur + 1.7);
-        });
-      });
-    }
-    function keys(o, m, t, vel, short) {
-      const f0 = mtof(m);
-      const osc = ac.createOscillator();
-      osc.frequency.value = f0;
-      const mod = ac.createOscillator();
-      mod.frequency.value = f0 * 2;
-      const mg = ac.createGain();
-      mg.gain.setValueAtTime(f0 * 0.8, t);
-      mg.gain.exponentialRampToValueAtTime(1, t + 0.5);
-      mod.connect(mg); mg.connect(osc.frequency);
-      const g = ac.createGain();
-      const tail = short ? 0.45 : 1.8;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.06 * vel, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + tail);
-      osc.connect(g); g.connect(o.dry); g.connect(o.wet); g.connect(o.echo);
-      osc.start(t); mod.start(t); osc.stop(t + tail + 0.05); mod.stop(t + tail + 0.05);
-    }
-    function bass(o, m, t, dur) {
-      const osc = ac.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.value = mtof(m);
-      const f = ac.createBiquadFilter();
-      f.type = 'lowpass';
-      f.frequency.value = 360;
-      const g = ac.createGain();
-      hold(g, t, 0.03, 0.14, t + dur, 0.25);
-      osc.connect(f); f.connect(g); g.connect(o.dry);
-      osc.start(t); osc.stop(t + dur + 0.3);
-    }
-    function kick(o, t, vel) {
-      const osc = ac.createOscillator();
-      osc.frequency.setValueAtTime(115, t);
-      osc.frequency.exponentialRampToValueAtTime(42, t + 0.16);
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0.32 * vel, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
-      osc.connect(g); g.connect(o.dry);
-      osc.start(t); osc.stop(t + 0.4);
-    }
-    function hiss(o, t, freq, q, level, decay, wet) {
-      const src = ac.createBufferSource();
-      src.buffer = noise;
-      const f = ac.createBiquadFilter();
-      f.type = q ? 'bandpass' : 'highpass';
-      f.frequency.value = freq;
-      if (q) f.Q.value = q;
-      const g = ac.createGain();
-      g.gain.setValueAtTime(level, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-      src.connect(f); f.connect(g); g.connect(o.dry);
-      if (wet) g.connect(o.wet);
-      src.start(t, Math.random() * 0.5); src.stop(t + decay + 0.02);
-    }
-    const snare = (o, t, vel) => hiss(o, t, 1700, 0.7, 0.11 * vel, 0.2, true);
-    const hat = (o, t, vel) => hiss(o, t, 7200, 0, 0.03 * vel, 0.05, false);
-    const dust = (o, t) => hiss(o, t, 2600, 0, 0.012 + Math.random() * 0.03, 0.006, false);
-
-    const pick = (a) => a[Math.floor(Math.random() * a.length)];
-    const SONGS = {
-      // A1: warm, slow, a little swing
-      zero: {
-        bpm: 76, swing: 0.12, bars: 1,
-        chords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],
-        play(o, step, t, spb) {
-          const bar = Math.floor(step / 16), s = step % 16;
-          const ch = this.chords[bar % this.chords.length];
-          if (s === 0) { pad(o, ch, t, spb * 16); bass(o, ch[0] - 12, t, spb * 6); }
-          if (s === 10) bass(o, ch[0] - 12 + (bar % 2 ? 7 : 0), t, spb * 5);
-          if (bar >= 2) {
-            if (s === 0 || s === 10) kick(o, t, 1);
-            if (s === 4 || s === 12) snare(o, t, 1);
-            if (s % 2 === 0) hat(o, t, s % 4 ? 0.6 : 1);
-          }
-          if (s % 2 === 0 && Math.random() < (s === 0 ? 0.6 : 0.2)) keys(o, pick(ch) + 12, t, 0.7 + Math.random() * 0.3);
-          if (Math.random() < 0.08) dust(o, t + Math.random() * spb);
-        },
-      },
-      // A2: no drums, just air and a slow arpeggio
-      sandbox: {
-        bpm: 64, swing: 0, bars: 2,
-        chords: [[57, 60, 64, 67, 71], [53, 57, 60, 64, 67], [48, 52, 55, 59, 62], [55, 59, 62, 64]],
-        play(o, step, t, spb) {
-          const bar = Math.floor(step / 16), s = step % 16;
-          const ch = this.chords[Math.floor(bar / 2) % this.chords.length];
-          if (s === 0 && bar % 2 === 0) { pad(o, ch, t, spb * 32); bass(o, ch[0] - 24, t, spb * 28); }
-          if (s % 3 === 0 && Math.random() < 0.7) keys(o, ch[(step / 3) % ch.length | 0] + 12, t, 0.5 + Math.random() * 0.3);
-          if (Math.random() < 0.06) dust(o, t + Math.random() * spb);
-        },
-      },
-      // A3: a bit quicker, offbeat chords
-      commit: {
-        bpm: 84, swing: 0.16, bars: 1,
-        chords: [[50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [57, 61, 64, 67]],
-        play(o, step, t, spb) {
-          const bar = Math.floor(step / 16), s = step % 16;
-          const ch = this.chords[bar % this.chords.length];
-          if (s === 0) { pad(o, ch.map((m) => m - 12), t, spb * 16); bass(o, ch[0] - 12, t, spb * 3); }
-          if (s === 7) bass(o, ch[0] - 12, t, spb * 2);
-          if (s === 3 || s === 11) ch.forEach((m) => keys(o, m + 12, t, 0.45, true));
-          if (bar >= 1) {
-            if (s === 0 || s === 7 || s === 10) kick(o, t, s ? 0.8 : 1);
-            if (s === 4 || s === 12) snare(o, t, 1);
-            hat(o, t, s % 2 ? 0.4 : 0.9);
-          }
-          if (s === 14 && Math.random() < 0.5) keys(o, pick(ch) + 24, t, 0.4);
-          if (Math.random() < 0.08) dust(o, t + Math.random() * spb);
-        },
-      },
-    };
-
-    function stopCurrent() {
-      if (cur) {
-        const old = cur;
-        old.out.all.forEach((g) => { g.gain.setTargetAtTime(0, ac.currentTime, 0.15); });
-        setTimeout(() => old.out.all.forEach((g) => g.disconnect()), 1500);
-        cur = null;
-      }
-      if (file) { file.pause(); file = null; }
-    }
-    function startCurrent() {
-      const t = TRACKS[index];
-      if (t.src) {
-        file = new Audio(t.src);
-        file.addEventListener('loadedmetadata', () => { totalEl.textContent = fmt(file.duration); });
-        file.addEventListener('ended', () => go(1));
-        file.play().catch(() => {});
-        return;
-      }
-      const song = SONGS[t.song];
-      delayIn.dly.delayTime.value = (60 / song.bpm) * 0.75;   // dotted eighth
-      cur = { t, song, out: bus(), step: 0, next: ac.currentTime + 0.06, start: ac.currentTime + 0.06 };
-    }
-
-    // look ahead and schedule the next few sixteenths
-    setInterval(() => {
-      if (!playing) return;
-      if (cur) {
-        const spb = 60 / cur.song.bpm / 4;
-        while (cur.next < ac.currentTime + 0.14) {
-          cur.song.play(cur.out, cur.step, cur.next, spb);
-          const sw = cur.song.swing;
-          cur.next += spb * (cur.step % 2 ? 1 - sw : 1 + sw);
-          cur.step++;
-        }
-        const el = ac.currentTime - cur.start;
-        nowEl.textContent = fmt(el);
-        if (el >= cur.t.len) go(1);
-      } else if (file) {
-        nowEl.textContent = fmt(file.currentTime);
-      }
-    }, 25);
-
     function play() {
-      if (!TRACKS[index].src && !audio()) return;
-      playing = true;
-      box.classList.add('is-playing');
-      playBtn.setAttribute('aria-label', 'Pause');
-      if (ac) {
-        ac.resume();
-        master.gain.cancelScheduledValues(ac.currentTime);
-        master.gain.setTargetAtTime(0.75, ac.currentTime, 0.25);
-      }
-      if (!cur && !file) startCurrent();
-      else if (file) file.play().catch(() => {});
+      want = true;
+      if (Sound.on) start();
+      else Sound.set(true);   // pressing play is a yes to sound; the hook below starts it
     }
-    function pause() {
-      playing = false;
-      box.classList.remove('is-playing');
-      playBtn.setAttribute('aria-label', 'Play');
-      if (file) file.pause();
-      if (ac) {
-        master.gain.setTargetAtTime(0, ac.currentTime, 0.08);
-        setTimeout(() => { if (!playing) ac.suspend(); }, 400);
-      }
-    }
+    function pause() { want = false; el.pause(); }
     function go(dir) {
-      const wasPlaying = playing;
-      // the back button restarts a track that's been going a while
-      const elapsed = cur ? ac.currentTime - cur.start : file ? file.currentTime : 0;
-      if (!(dir < 0 && elapsed > 3)) index = (index + dir + TRACKS.length) % TRACKS.length;
-      stopCurrent();
-      label();
-      if (wasPlaying) startCurrent();
+      const was = !el.paused;
+      if (!(dir < 0 && el.currentTime > 3)) index = (index + dir + TRACKS.length) % TRACKS.length;
+      resumeAt = 0;
+      load();
+      if (was || (dir > 0 && want && Sound.on)) start();
     }
 
-    playBtn.addEventListener('click', () => (playing ? pause() : play()));
+    el.addEventListener('play', ui);
+    el.addEventListener('pause', ui);
+    el.addEventListener('timeupdate', () => { nowEl.textContent = fmt(el.currentTime); });
+    el.addEventListener('loadedmetadata', () => {
+      totalEl.textContent = fmt(el.duration);
+      if (resumeAt) { el.currentTime = Math.min(resumeAt, Math.max(0, el.duration - 2)); resumeAt = 0; }
+    });
+    el.addEventListener('ended', () => go(1));
+    Sound.onChange((on, opts) => {
+      if (opts.music) want = true;
+      if (!on) el.pause();
+      else if (want && el.paused) start();
+    });
+    window.addEventListener('pagehide', () => {
+      try { sessionStorage.setItem('evz-player', JSON.stringify({ i: index, t: el.currentTime || resumeAt, p: want })); } catch (e) { /* private mode */ }
+    });
+
+    playBtn.addEventListener('click', () => (el.paused ? play() : pause()));
     $('[data-next]', box).addEventListener('click', () => go(1));
     $('[data-prev]', box).addEventListener('click', () => go(-1));
     if ('mediaSession' in navigator) {
@@ -1156,10 +1258,11 @@ void main() {
         navigator.mediaSession.setActionHandler('previoustrack', () => go(-1));
       } catch (e) { /* not supported */ }
     }
-    label();
+    load();
+    // moving between pages with the music on: carry on where it was
+    if (want && Sound.on && html.classList.contains('is-return')) start();
   }
 
-  // --------------------------------------------
   // --------------------------------------------
   // About. The name sits under a strip of tape:
   // click it, or grab it and pull, and it rips
@@ -1452,6 +1555,284 @@ void main() {
 
   // page to page transitions: one that gets skipped (say, on the way to a
   // page that does not use them) is not an error
+  // --------------------------------------------
+  // Projects. One tall track: the big word sits
+  // alone (after ArtPill), then scrolling pops
+  // the projects up into a spiral that turns as
+  // you keep going (after Pacôme Pertant and
+  // Jordi Garreta). Each card is a curved frame
+  // on the spiral, built from thin strips in CSS
+  // 3D. The card in front is the one you are on:
+  // press it to open the project, press another
+  // to turn the spiral to it. "list" lays them
+  // all out flat instead.
+  // --------------------------------------------
+  function initProjects() {
+    const root = $('[data-pj]');
+    if (!root) return;
+    const track = $('[data-pj-track]', root);
+    const stage = $('[data-pj-stage]', root);
+    const hero = $('.pj-hero', root);
+    const hint = $('.pj-hint', root);
+    const cards = $$('.pj-card', root);
+    const views = $$('[data-view]', root);
+    const N = cards.length;
+    const capBox = $('[data-pj-cap]', root);
+    const cap = { i: $('[data-cap-i]', root), n: $('[data-cap-n]', root), m: $('[data-cap-m]', root), b: $('[data-cap-b]', root), go: $('[data-cap-go]', root) };
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+    const live = (i) => cards[i].classList.contains('is-live');
+    const href = (i) => { const a = $('a.pj-link', cards[i]); return a ? a.getAttribute('href') : null; };
+
+    // the list shows the stickers as they are
+    $$('[data-sticker]', root).forEach((el) => { if (STICKERS[el.dataset.sticker]) el.innerHTML = sticker(el.dataset.sticker); });
+    $$('.is-locked .pj-link', root).forEach((el) => el.setAttribute('data-sfx', 'off'));
+
+    // the spiral: every card is a group of thin strips set round a cylinder,
+    // so the frame bends with it
+    const S = 9;
+    const STEP = (56 * Math.PI) / 180;   // how far round each card sits from the last
+    const helix = document.createElement('div');
+    helix.className = 'pj-helix';
+    helix.setAttribute('aria-hidden', 'true');
+    const spin = document.createElement('div');
+    spin.className = 'pj-spin';
+    helix.appendChild(spin);
+    const groups = cards.map((c, i) => {
+      const g = document.createElement('div');
+      g.className = 'pj-c' + (live(i) ? '' : ' is-locked');
+      g.dataset.i = String(i);
+      g.setAttribute('data-sfx', live(i) ? 'click' : 'off');
+      for (let k = 0; k < S; k++) {
+        ['', ' is-back'].forEach((b) => {
+          const s = document.createElement('i');
+          s.className = 'pj-s' + b;
+          s.dataset.k = String(k);
+          g.appendChild(s);
+        });
+      }
+      spin.appendChild(g);
+      return g;
+    });
+    stage.insertBefore(helix, capBox);
+
+    let mode = reduceMotion ? 'list' : 'spiral';
+    try { mode = sessionStorage.getItem('evz-pj-view') || mode; } catch (e) { /* private mode */ }
+
+    let vw = 0, vh = 0, top = 0, INTRO = 1, PER = 1, W = 1, H = 1, R = 1, PITCH = 1;
+    function measure() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      const phone = vw < 700;
+      W = Math.round(phone ? Math.min(vw * 0.74, 380) : clamp(vw * 0.34, 300, 580));
+      H = Math.round(W * 0.625);
+      R = W * 1.15;
+      PITCH = H * 0.8;
+      INTRO = vh * 0.85;
+      PER = Math.max(170, vh * 0.34);
+      track.style.height = mode === 'spiral' ? Math.round(vh + INTRO + PER * (N - 1)) + 'px' : '';
+      top = track.getBoundingClientRect().top + window.scrollY;
+      root.style.setProperty('--cw', W + 'px');
+    }
+    // the faces: a dashed frame like the rest of the site, with the sticker in it
+    function faces() {
+      const light = isLight();
+      // solid fills: the strips overlap a hair, and see-through ones would show the seams
+      const fill = light ? '#f2f1ed' : '#0f0f11';
+      const back = 'none';   // seen from behind, a frame is just its dashed outline
+      const ink = light ? '20,20,22' : '246,243,238';
+      const frame = (inner, f, a) => 'url("data:image/svg+xml,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+        `<defs><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="${(H * 0.025).toFixed(1)}" stdDeviation="${(H * 0.03).toFixed(1)}" flood-opacity="${light ? 0.18 : 0.45}"/></filter></defs>` +
+        `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" fill="${f}" stroke="rgba(${ink},${a})" stroke-dasharray="3 3"/>${inner}</svg>`) + '")';
+      groups.forEach((g, i) => {
+        let art = '';
+        const key = cards[i].dataset.key;
+        if (LOGOS[key]) {
+          // the project's mark, flat in the text colour with its touch of iris;
+          // a discontinued one is greyed right down
+          const sz = Math.round(H * 0.44);
+          const gone = cards[i].classList.contains('is-gone');
+          const inkC = gone ? `rgba(${ink},0.4)` : `rgb(${ink})`;
+          const accC = gone ? `rgba(${ink},0.4)` : (light ? '#6450dc' : '#b4a5ff');
+          art = logo(key, inkC, accC).replace('<svg ', `<svg x="${(W - sz) / 2}" y="${(H - sz) / 2}" width="${sz}" height="${sz}" `);
+        }
+        g.style.setProperty('--face', frame(art, fill, live(i) ? 0.42 : 0.26));
+        g.style.setProperty('--back', frame('', back, 0.3));
+      });
+    }
+    function lay() {
+      const w = W / S, half = (S - 1) / 2, sw = w + 2;   // a 2px overlap, so no hairline of page shows between strips
+      groups.forEach((g) => {
+        $$('.pj-s', g).forEach((s) => {
+          const k = +s.dataset.k;
+          const flip = s.classList.contains('is-back');
+          s.style.width = sw.toFixed(2) + 'px';
+          s.style.height = H + 'px';
+          s.style.margin = `${-H / 2}px 0 0 ${(-sw / 2).toFixed(2)}px`;
+          s.style.backgroundSize = `${W}px ${H}px`;
+          s.style.backgroundPosition = `${(-k * w - 0.4).toFixed(2)}px 0`;
+          s.style.transform = `translateZ(${(-R).toFixed(1)}px) rotateY(${(((k - half) * w) / R).toFixed(5)}rad) translateZ(${R.toFixed(1)}px)` + (flip ? ' rotateY(180deg)' : '');
+        });
+      });
+    }
+
+    let phi = 0, goalPhi = 0, intro = 0, goalIntro = 0, active = -1, last = 0, raf = 0;
+    const pops = cards.map(() => ({ v: 0, vel: 0, on: false }));
+    const popAt = (i) => 0.16 + i * (0.62 / N);
+
+    function read() {
+      const s = window.scrollY - top;
+      goalIntro = clamp(s / INTRO, 0, 1);
+      goalPhi = clamp((s - INTRO) / PER, 0, N - 1);
+    }
+    function caption() {
+      const c = cards[active];
+      if (!c) return;
+      groups.forEach((g, i) => g.classList.toggle('is-front', i === active));
+      cap.i.textContent = String(active + 1).padStart(2, '0');
+      cap.n.textContent = $('.pj-name', c).textContent;
+      cap.b.textContent = $('.pj-blurb', c).textContent;
+      cap.m.textContent = live(active) ? `${c.dataset.status} · ${c.dataset.ver}` : 'unarchiving soon';
+      cap.go.innerHTML = live(active) ? `<a href="${href(active)}" tabindex="-1">open <span aria-hidden="true">↗</span></a>` : '';
+      capBox.classList.remove('is-swap');
+      void capBox.offsetWidth;
+      capBox.classList.add('is-swap');
+    }
+    function place() {
+      const t = easeOut(intro);
+      hero.style.transform = `translate3d(0, ${(-t * vh * 0.05).toFixed(1)}px, 0) scale(${(1 - t * 0.3).toFixed(4)})`;
+      hero.style.opacity = (1 - t * 0.88).toFixed(3);
+      hint.style.opacity = String(clamp(1 - intro * 5, 0, 1));
+      capBox.style.opacity = String(clamp((intro - 0.75) / 0.25, 0, 1));
+      spin.style.transform = `translateZ(${(-R).toFixed(1)}px) translateY(${(-phi * PITCH).toFixed(2)}px) rotateY(${(-phi * STEP).toFixed(5)}rad)`;
+      groups.forEach((g, i) => {
+        const pop = pops[i].v;
+        const d = i - phi;
+        // a frame grows out of a point as it pops in (no see-through stage:
+        // the strips stay solid so their overlaps never show)
+        const sc = Math.max(0.001, pop);
+        g.style.transform = `translateY(${(i * PITCH).toFixed(1)}px) rotateY(${(i * STEP).toFixed(5)}rad) translateZ(${R.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+        g.style.visibility = pop < 0.01 || Math.abs(d) > 3.2 ? 'hidden' : '';
+        g.style.setProperty('--b', (1 - ((1 - Math.cos(d * STEP)) / 2) * (isLight() ? 0.3 : 0.6)).toFixed(3));
+        g.style.pointerEvents = pop > 0.3 && Math.abs(d) < 2.2 ? '' : 'none';
+      });
+    }
+    function frame(now) {
+      raf = 0;
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
+      last = now;
+      const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 5.5);   // a soft follow, so it flows
+      phi += (goalPhi - phi) * k;
+      intro += (goalIntro - intro) * k;
+      let moving = Math.abs(goalPhi - phi) > 0.0004 || Math.abs(goalIntro - intro) > 0.0004;
+      pops.forEach((p, i) => {
+        const want = goalIntro > popAt(i) ? 1 : 0;
+        if (want && !p.on) Sound.play('pop', i);
+        p.on = !!want;
+        if (reduceMotion) { p.v = want; p.vel = 0; return; }
+        p.vel += ((want - p.v) * 170 - p.vel * 17) * dt;
+        p.v += p.vel * dt;
+        if (Math.abs(want - p.v) > 0.001 || Math.abs(p.vel) > 0.001) moving = true;
+        else { p.v = want; p.vel = 0; }
+      });
+      place();
+      const a = clamp(Math.round(phi), 0, N - 1);
+      if (a !== active) {
+        const first = active < 0;
+        active = a;
+        caption();
+        if (!first && intro > 0.95) Sound.play('tick', a);
+      }
+      if (moving) raf = requestAnimationFrame(frame);
+    }
+    const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+    const goTo = (i, now) => window.scrollTo({ top: top + INTRO + i * PER, behavior: now || reduceMotion ? 'auto' : 'smooth' });
+
+    // the list: cards pop up as they scroll in
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        Sound.play('pop', cards.indexOf(e.target));
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 }) : null;
+
+    function setMode(next, keep) {
+      mode = next;
+      root.classList.toggle('is-spiral', mode === 'spiral');
+      root.classList.toggle('is-list', mode === 'list');
+      views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));
+      try { sessionStorage.setItem('evz-pj-view', mode); } catch (e) { /* private mode */ }
+      measure();
+      if (mode === 'list') {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        [hero, hint, capBox].forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
+        cards.forEach((c, i) => {
+          c.classList.remove('is-in');
+          c.style.setProperty('--d', String(i % 3));
+          if (io) io.observe(c); else c.classList.add('is-in');
+        });
+        if (!keep) window.scrollTo(0, 0);
+      } else {
+        if (io) io.disconnect();
+        faces();
+        lay();
+        if (!keep) window.scrollTo(0, active > 0 ? Math.round(top + INTRO + active * PER) : 0);
+        read();
+        // start where the page already is, without replaying every pop
+        phi = goalPhi;
+        intro = goalIntro;
+        pops.forEach((p, i) => { p.v = goalIntro > popAt(i) ? 1 : 0; p.on = !!p.v; p.vel = 0; });
+        active = -1;
+        frame(performance.now());
+      }
+    }
+
+    spin.addEventListener('click', (e) => {
+      const g = e.target.closest('.pj-c');
+      if (!g) return;
+      const i = +g.dataset.i;
+      if (i !== active) { goTo(i); return; }
+      if (live(i)) { location.href = href(i); return; }
+      g.classList.remove('is-nudge');
+      void g.offsetWidth;
+      g.classList.add('is-nudge');
+    });
+    cards.forEach((c, i) => {
+      const link = $('.pj-link', c);
+      // keyboard: tabbing through turns the spiral to each card
+      link.addEventListener('focus', () => {
+        if (mode !== 'spiral') return;
+        capBox.classList.add('is-focus');
+        if (i !== active) goTo(i, true);
+      });
+      link.addEventListener('blur', () => capBox.classList.remove('is-focus'));
+      link.addEventListener('click', () => {
+        if (!live(i)) { c.classList.remove('is-nudge'); void c.offsetWidth; c.classList.add('is-nudge'); }
+      });
+    });
+    views.forEach((b) => b.addEventListener('click', () => { if (b.dataset.view !== mode) setMode(b.dataset.view); }));
+    window.addEventListener('scroll', () => { if (mode === 'spiral') { read(); kick(); } }, { passive: true });
+    document.addEventListener('evz:theme', () => { if (mode === 'spiral') faces(); });
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        const was = W;
+        measure();
+        if (mode !== 'spiral') return;
+        if (W !== was) { faces(); lay(); }
+        read();
+        place();
+        kick();
+      }, 120);
+    });
+    setMode(mode, true);
+  }
+
   ['pageswap', 'pagereveal'].forEach((type) => window.addEventListener(type, (e) => {
     const vt = e.viewTransition;
     if (!vt) return;
@@ -1467,5 +1848,9 @@ void main() {
   initElse();
   initFeed();
   initPlayer();
+  initSound();
+  initPills();
+  initScroll();
   initAbout();
+  initProjects();
 })();

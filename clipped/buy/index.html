@@ -1,212 +1,130 @@
 <!DOCTYPE html>
-<html lang="en" data-root="../../">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="theme-color" content="#09090b"/>
-  <meta name="description" content="clipped: a free day any day (a few ads, small watermark). Pro, with no watermark, is coming soon. Twitch clips to YouTube Shorts and Instagram Reels."/>
-  <title>Get clipped: a free day with ads, Pro coming soon / EvZero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0a0b"/>
+  <meta name="description" content="clipped: a free day any day with a few ads. Pro, with no watermark, is coming soon."/>
+  <title>get clipped · EvZero</title>
   <link rel="canonical" href="https://evzero.org/clipped/buy/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="EvZero"/>
-  <meta property="og:title" content="Get clipped: a free day with ads, Pro coming soon / EvZero"/>
-  <meta property="og:description" content="A free day with ads. Pro is coming soon."/>
+  <meta property="og:title" content="get clipped · EvZero"/>
+  <meta property="og:description" content="clipped: a free day any day with a few ads. Pro, with no watermark, is coming soon."/>
   <meta property="og:url" content="https://evzero.org/clipped/buy/"/>
   <meta property="og:image" content="https://evzero.org/assets/og-clipped.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image" content="https://evzero.org/assets/og-clipped.png"/>
-  <script>(function(d){var h=d.documentElement;h.classList.add('js');window.evzFailsafe=setTimeout(function(){h.classList.add('is-ready')},7000)})(document);</script>
+  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+    try{t=localStorage.getItem('evz-theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    h.setAttribute('data-theme',t);
+    if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
+    try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
+    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
   <link rel="icon" type="image/png" href="../../assets/favicon.png"/>
+  <link rel="preload" href="../../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../../css/site.css?v=3.5"/>
-  <link rel="stylesheet" href="../../css/product.css?v=3.11"/>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/v4.css?v=4.13"/>
 </head>
-<body data-page="clipped">
+<body data-page="product">
 
-  <!-- Page curtain -->
-  <div class="loader" aria-hidden="true">
-    <div class="loader-brand">evzero</div>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-base"></div>
+    <canvas class="bg-silk"></canvas>
+    <div class="bg-vignette"></div>
   </div>
 
-  <!-- Top bar (site.js builds the sticker menu and the chapter dock) -->
-  <header class="topbar">
-    <a href="../../" class="brand" data-transition>evzero</a>
-    <div class="topbar-right">
-      <nav class="topnav" aria-label="Primary">
-        <a href="../../projects/" data-transition><span data-scramble>Work</span></a>
-        <a href="../../about/" data-transition><span data-scramble>About</span></a>
-      </nav>
-      <div class="topbar-tools">
-        <button class="palette-btn" type="button" aria-label="Search the site">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <button class="sound-btn" type="button" aria-pressed="false" aria-label="Turn sound on">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></svg>
-        </button>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-magnetic="0.2">
-          <span class="menu-btn-label">Menu</span>
-          <span class="menu-btn-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
+  <!-- Loader: a blank screen that asks about sound on a fresh visit -->
+  <div class="boot" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="top">
+    <a class="name" href="../../" aria-label="Ritvik, home">{ r }</a>
+
+    <div class="top-r">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Turn sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4h3.4L11.6 5.6v12.8L6.9 14.6H3.5z" fill="currentColor"/><g class="snd-on" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.7 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="snd-off" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
+    <button class="mode" type="button" data-mode aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" data-menu aria-label="Site">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-items">
+        <span class="menu-word" aria-hidden="true"><span>menu</span><span class="menu-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+        <span class="sr-only" data-menu-sr>Open menu</span>
+      </button>
+      <div class="menu-items" id="menu-items">
+        <ul>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../projects/" aria-current="true">Projects</a></li>
+          <li><a href="../../about/">About me</a></li>
+        </ul>
       </div>
+    </nav>
     </div>
   </header>
 
-  <div class="panels">
-  <main class="page panel-group">
+  <main class="pp" data-pp>
 
-    <!-- HERO + PLANS -->
-    <section class="section hero pd-hero buy-hero panel" data-chapter="Get clipped">
-      <div class="warp" data-warp></div>
-      <div class="wrap">
-        <div class="pd-crumb intro-fade" style="--id: 0.3s"><i class="dot"></i><a href="../../projects/" data-transition>Work</a><span>/</span><a href="../" data-transition>clipped</a><span>/</span><span>Get a key</span></div>
-        <div class="buy-head">
-          <h1 class="pd-title">
-            <span class="pd-stk" data-sticker="clipped" aria-hidden="true"></span>
-            <span class="line-mask"><span class="line">Get <span class="serif accent">clipped.</span></span></span>
-          </h1>
-          <p class="pd-lead intro-fade" style="--id: 0.7s">Try it free for a day, any day. <span class="serif">Pro is on its way.</span></p>
-        </div>
-
-        <div class="plans intro-fade" style="--id: 0.85s">
-          <article class="plan glow">
-            <div class="plan-top"><span class="tag">Free</span><span class="plan-save neutral">watch a few ads</span></div>
-            <div class="plan-price"><b>$0</b><span>/ day</span></div>
-            <p class="plan-sub">A free key for 24 hours, made for your computer. Get a new one whenever you want another day.</p>
-            <ul class="plan-list">
-              <li>Everything in clipped for a day</li>
-              <li>A small &ldquo;clipped &middot; evzero.org&rdquo; watermark on Shorts</li>
-              <li>Remove it from 2 Shorts a day for a few more ads</li>
-              <li>Keys are single-use and stay on your computer</li>
-            </ul>
-            <a class="btn ghost big plan-btn" href="#free-how">Get a free day <span class="arrow">&darr;</span></a>
-          </article>
-
-          <article class="plan best soon glow">
-            <span class="plan-badge" aria-hidden="true">Coming soon</span>
-            <div class="plan-top"><span class="tag good">Pro</span><span class="plan-save neutral">coming soon</span></div>
-            <div class="plan-price"><b>$2.99</b><span>/ month</span></div>
-            <p class="plan-sub">Not on sale yet: this is the planned price. Cancel any time once it's out.</p>
-            <ul class="plan-list">
-              <li>No watermark, no ads, no daily keys</li>
-              <li>YouTube Shorts and Instagram Reels on autopilot</li>
-              <li>AI titles with Gemini, Claude, OpenRouter or Ollama</li>
-              <li>Every update while you're subscribed</li>
-            </ul>
-            <a class="btn ghost big plan-btn" href="mailto:r@evzero.org?subject=Tell%20me%20when%20clipped%20Pro%20is%20out">Tell me when it's out <span class="arrow">&rarr;</span></a>
-          </article>
-        </div>
-
-        <p class="pd-note buy-note intro-fade" style="--id: 1s">Free days show ads by Google &middot; <a href="../terms/">Terms</a> &middot; <a href="../refunds/">Refunds</a> &middot; <a href="../privacy/">Privacy</a></p>
-      </div>
+    <section class="pr-head">
+      <a class="pp-crumb" href="../">clipped</a>
+      <h1 class="pp-name">get clipped.</h1>
+      <p class="pp-line">free for a day, any day. pro is on its way.</p>
     </section>
 
-    <!-- HOW THE FREE DAY WORKS -->
-    <section class="section panel" data-chapter="Free day" id="free-how">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(01)</span><span class="k-name">Free day</span><span class="k-line"></span><span class="k-meta">Three steps</span></div>
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>Free days start <span class="accent">in the app.</span></h2>
-          <div class="sec-aside reveal"><p>The key is made for your computer, so it starts from clipped itself.</p></div>
+    <section class="pr-plans" aria-label="Plans">
+      <article class="pr-card">
+        <h2 class="pr-name">free</h2>
+        <p class="pr-line">watch a few ads.</p>
+        <p class="pr-price"><b data-roll>$0</b><span>/ day</span></p>
+        <ul class="pr-ticks">
+          <li>everything, for 24 hours</li>
+          <li>a small watermark on shorts</li>
+          <li>a new key whenever you want</li>
+        </ul>
+        <div class="pr-go">
+          <a class="pp-btn" href="../download/windows/">download</a>
+          <span class="pr-small">then hit “get a free day” in the app.</span>
         </div>
-        <div class="steps three">
-          <div class="step glow reveal"><div class="step-num">01</div><h3>Download clipped</h3><p>Install it on Windows 10 or 11. <a class="ulink" href="/clipped/download/windows/">Download</a></p></div>
-          <div class="step glow reveal d1"><div class="step-num">02</div><h3>&ldquo;Get a free day&rdquo;</h3><p>On the welcome screen. This site opens on a page with a few short ads.</p></div>
-          <div class="step glow reveal d2"><div class="step-num">03</div><h3>Back to clipped</h3><p>It unlocks by itself for 24 hours. Tomorrow, just do it again.</p></div>
+      </article>
+
+      <article class="pr-card is-pro" data-pill="18">
+        <span class="pr-badge">coming soon</span>
+        <h2 class="pr-name">pro</h2>
+        <p class="pr-line">no ads, no watermark.</p>
+        <p class="pr-price"><b data-roll>$2.99</b><span>/ month</span></p>
+        <ul class="pr-ticks">
+          <li>no watermark, no daily keys</li>
+          <li>shorts and reels on autopilot</li>
+          <li>ai titles, every update</li>
+        </ul>
+        <div class="pr-go">
+          <a class="pill" data-pill href="mailto:r@evzero.org?subject=Tell%20me%20when%20clipped%20Pro%20is%20out">tell me when</a>
+          <span class="pr-small">planned price. cancel any time.</span>
         </div>
-      </div>
+      </article>
     </section>
 
-    <!-- FAQ -->
-    <section class="section panel" data-chapter="Questions">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(02)</span><span class="k-name">Questions</span><span class="k-line"></span><span class="k-meta">Short answers</span></div>
-        <div class="faq reveal">
-          <details class="faq-item glow" open>
-            <summary>How long does a free day last?</summary>
-            <p>24 hours from when you get it, on the computer that asked for it. When it runs out, get another the same way: each key works once.</p>
-          </details>
-          <details class="faq-item glow">
-            <summary>Why is there a watermark?</summary>
-            <p>Shorts made on a free day carry a small &ldquo;clipped &middot; evzero.org&rdquo; mark. You can take it off 2 Shorts a day by watching a few more ads (Review &rarr; Remove it). Pro won't have it at all.</p>
-          </details>
-          <details class="faq-item glow">
-            <summary>When is Pro coming?</summary>
-            <p>Soon. It'll be $2.99 a month with no watermark, no ads and no daily keys, on one computer at a time. <a href="mailto:r@evzero.org?subject=Tell%20me%20when%20clipped%20Pro%20is%20out">Email us</a> and you'll hear when it's out.</p>
-          </details>
-          <details class="faq-item glow">
-            <summary>Does clipped need the internet to check my key?</summary>
-            <p>Only to get a free day; the key itself is checked on your computer. Only the key and an anonymous id for your computer are sent to evzero.org.</p>
-          </details>
-          <details class="faq-item glow">
-            <summary>What do I need besides a key?</summary>
-            <p>A Windows 10 or 11 PC and free Twitch developer keys (about 3 minutes; the app shows you how). YouTube and Instagram are optional: without them you download each Short and post it yourself.</p>
-          </details>
-        </div>
+    <p class="pr-foot">free days show ads by google · <a href="../terms/">terms</a> · <a href="../refunds/">refunds</a> · <a href="../privacy/">privacy</a></p>
 
+    <!-- Bottom right: the player -->
+    <div class="player" data-player aria-label="Music player">
+      <div class="pl-ctrl">
+        <button type="button" data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+        <button type="button" data-play aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
       </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer panel" data-chapter="Say hi">
-    <div class="footer-inner">
-      <div class="kicker"><span class="k-idx"><i class="dot"></i>(&infin;)</span><span class="k-name">Your move</span><span class="k-line"></span><span class="k-meta">evzero.org / clipped / buy</span></div>
-      <div class="footer-top">
-        <div class="footer-cta">
-          <h2 class="footer-title" data-split>Got an idea? <span class="accent">Say hi.</span></h2>
-          <p class="footer-sub reveal">Collabs, bug reports, job offers, cat pictures. I read all of it, and I reply faster than is probably healthy.</p>
-          <div class="reveal d1"><a class="footer-mail" href="mailto:r@evzero.org">r@evzero.org</a></div>
-          <div class="footer-actions reveal d2">
-            <a href="../../about/" class="btn shine" data-transition data-magnetic>Start a conversation <span class="arrow">&rarr;</span></a>
-            <a href="../../projects/" class="btn ghost" data-transition data-magnetic>All projects <span class="arrow">&rarr;</span></a>
-          </div>
-        </div>
-        <div class="footer-cols reveal d2">
-          <nav class="footer-col" aria-label="Site">
-            <h3>Site</h3>
-            <a href="../../" data-transition>Home</a>
-            <a href="../../projects/" data-transition>Work</a>
-            <a href="../../about/" data-transition>About</a>
-          </nav>
-          <nav class="footer-col" aria-label="Projects">
-            <h3>Projects</h3>
-            <a href="../../ais/" data-transition>AiS</a>
-            <a href="../../spice/" data-transition>Spice</a>
-            <a href="../../qres/" data-transition>Qres</a>
-            <a href="../../clipped/" data-transition>clipped</a>
-            <a href="../../almond/" data-transition>almond</a>
-            <a href="../../watchparty/" data-transition>Watchparty</a>
-            <a href="../../projects/#pixel-cat" data-transition>Pixel cat</a>
-          </nav>
-          <nav class="footer-col" aria-label="Elsewhere">
-            <h3>Elsewhere</h3>
-            <a href="https://youtube.com/@evzero" target="_blank" rel="noreferrer noopener">YouTube</a>
-            <a href="https://discord.gg/hrN8ye6nrF" target="_blank" rel="noreferrer noopener">Discord</a>
-            <a href="https://twitch.tv/evzero" target="_blank" rel="noreferrer noopener">Twitch</a>
-            <a href="https://github.com/ritviksajeev" target="_blank" rel="noreferrer noopener">GitHub</a>
-          </nav>
-        </div>
-      </div>
-      <div class="footer-bottom"><span>evzero.org / v3.1</span><span>Built from absolute zero</span><span>&copy; <span data-year>2026</span> evzero</span></div>
-      <div class="wordpill" aria-hidden="true">
-        <span class="wordpill-clip"><span class="wordpill-text" data-fit="rise"><span class="ev">EV</span><span class="zero">ZERO</span></span></span>
-        <span class="toss" data-sticker="cat" style="--x: 12%; --y: 22%; --r: -14deg"></span>
-        <span class="toss" data-sticker="ais" style="--x: 36%; --y: 84%; --r: 9deg; --bd: -2s"></span>
-        <span class="toss" data-sticker="home" style="--x: 61%; --y: 12%; --r: 12deg; --bd: -4s"></span>
-        <span class="toss" data-sticker="clipped" style="--x: 88%; --y: 74%; --r: -8deg; --bd: -1s"></span>
-      </div>
+      <div class="pl-track"><span class="sr-only" aria-live="polite" data-sr></span><div class="pl-marquee" data-marquee aria-hidden="true"></div></div>
+      <div class="pl-time"><span data-now>0:00</span><span class="pl-total">/<span data-total>0:00</span></span></div>
     </div>
-  </footer>
-  </div>
-
-  <script src="../../js/vendor/lenis.min.js?v=3.5"></script>
-  <script src="../../js/site.js?v=3.7"></script>
-  <script src="../../js/cat.js?v=3.5"></script>
+  </main>
+  <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
+  <script src="../../js/v4.js?v=4.13"></script>
 </body>
 </html>

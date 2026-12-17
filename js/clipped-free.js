@@ -14,7 +14,7 @@
     .then((r) => r.json())
     .then((j) => (/^https:\/\//.test(j.api || '') || /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(j.api || '') ? j.api.replace(/\/+$/, '') + '/' : null))
     .catch(() => null);
-  const DOWN = 'Free days aren’t switched on yet. Check back soon, or see the plans on evzero.org/clipped/buy.';
+  const DOWN = 'free days aren’t switched on yet. check back soon, or see the plans on evzero.org/clipped/buy.';
   const $ = (sel) => document.querySelector(sel);
   const q = new URLSearchParams(location.search);
   const device = q.get('d') || '';
@@ -29,10 +29,9 @@
     return;
   }
   if (mode === 'wm') {
-    $('[data-crumb]').textContent = 'Watermark';
-    $('[data-title]').innerHTML = 'Lose the <span class="serif accent">watermark.</span>';
-    $('[data-lead]').textContent = 'A few short ads and this Short re-renders clean. Two a day on the free plan.';
-    $('[data-done] .pd-note').textContent = 'It comes off by itself. If clipped doesn’t pick it up within a few seconds, copy this and paste it under the Short in Review:';
+    $('[data-title]').textContent = 'lose the watermark.';
+    $('[data-lead]').textContent = 'a few short ads and this short re-renders clean. two a day on the free plan.';
+    $('[data-note]').textContent = 'it comes off by itself. if it doesn’t, paste this under the short in review:';
   }
 
   const dots = (done, total) => {
@@ -68,7 +67,7 @@
         go.hidden = false;
         go.disabled = false;
         go.onclick = () => { go.disabled = true; ev.makeRewardedVisible(); };
-        status('Your ad is ready.');
+        status('your ad is ready.');
       });
       pub.addEventListener('rewardedSlotGranted', (ev) => { if (ev.slot === slot) granted = true; });
       pub.addEventListener('rewardedSlotClosed', (ev) => { if (ev.slot === slot) finish({ granted }); });
@@ -83,7 +82,7 @@
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session, watched, nonce }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Something went wrong. Reload the page to try again.');
+    if (!res.ok) throw new Error(data.error || 'something went wrong. reload the page to try again.');
     return data;
   };
 
@@ -92,9 +91,9 @@
     $('[data-status]').hidden = true;
     $('[data-done]').hidden = false;
     $('[data-code]').textContent = result.value;
-    if (result.again) $('[data-done] .pd-note').textContent = 'You already have today’s free day: here it is again. Paste it in the app if it hasn’t unlocked.';
+    if (result.again) $('[data-note]').textContent = 'you already have today’s free day. here it is again: paste it in the app if it hasn’t unlocked.';
     $('[data-copy]').onclick = async () => {
-      try { await navigator.clipboard.writeText(result.value); $('[data-copy]').textContent = 'Copied'; } catch (e) { /* select it */ }
+      try { await navigator.clipboard.writeText(result.value); $('[data-copy]').textContent = 'copied'; } catch (e) { /* select it */ }
     };
   };
 
@@ -106,9 +105,9 @@
       const api = await API;
       if (!api) throw new Error(DOWN);
       let res;
-      try { res = await fetch(api + 'free-start/?' + params); } catch (e) { throw new Error('Couldn’t reach the clipped server. Check your connection and reload.'); }
+      try { res = await fetch(api + 'free-start/?' + params); } catch (e) { throw new Error('couldn’t reach the clipped server. check your connection and reload.'); }
       start = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(start.error || 'Free days are taking a break. Try again soon.');
+      if (!res.ok) throw new Error(start.error || 'free days are taking a break. try again soon.');
     } catch (e) {
       status(e.message);
       return;
@@ -120,7 +119,7 @@
       dots(0, 1);
       const tick = setInterval(async () => {
         left -= 1;
-        status(left > 0 ? 'Free days are on us while ads are being set up. Unlocking in ' + left + '…' : 'Unlocking…');
+        status(left > 0 ? 'free days are on us while ads are being set up. unlocking in ' + left + '…' : 'unlocking…');
         if (left > 0) return;
         clearInterval(tick);
         dots(1, 1);
@@ -135,23 +134,23 @@
     try {
       await loadGpt();
     } catch (e) {
-      status('Your browser or an ad blocker stopped the ads. Allow ads on evzero.org, then reload this page.');
+      status('your browser or an ad blocker stopped the ads. allow ads on evzero.org, then reload this page.');
       return;
     }
     while (watched < total) {
-      status('Loading ad ' + (watched + 1) + ' of ' + total + '…');
+      status('loading ad ' + (watched + 1) + ' of ' + total + '…');
       go.hidden = true;
-      go.innerHTML = 'Watch ad ' + (watched + 1) + ' of ' + total + ' <span class="arrow">&rarr;</span>';
+      go.textContent = 'watch ad ' + (watched + 1) + ' of ' + total;
       const r = await rewardedAd(start.ad_unit);
       if (r.error) {
-        status(r.error === 'nofill' ? 'No ad is available right now. Give it a minute, then reload.' : 'This browser can’t show these ads. Try another browser, or your phone (open the same link).');
+        status(r.error === 'nofill' ? 'no ad is available right now. give it a minute, then reload.' : 'this browser can’t show these ads. try another browser, or your phone (open the same link).');
         return;
       }
-      if (!r.granted) { status('That ad closed early, so it didn’t count. Let’s try again.'); continue; }
+      if (!r.granted) { status('that ad closed early, so it didn’t count. let’s try again.'); continue; }
       watched += 1;
       dots(watched, total);
     }
-    status('Unlocking…');
+    status('unlocking…');
     try { done(await claim(start.session, watched)); } catch (e) { status(e.message); }
   })();
 })();

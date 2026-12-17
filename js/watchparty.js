@@ -58,7 +58,7 @@
   }
   function refreshConnected() {
     if (currentRoom && ws && ws.readyState === WebSocket.OPEN) {
-      setStatus('connected', `Room ${currentRoom} · ${lobbyLabel()}`);
+      setStatus('connected', `room ${currentRoom} · ${lobbyLabel()}`);
     }
   }
 
@@ -80,7 +80,7 @@
     renderPeers();
 
     const name = cleanName().slice(0, 24);
-    setStatus('connecting', `Connecting…`);
+    setStatus('connecting', `connecting…`);
 
     const url = `${SERVER.ws}/?room=${encodeURIComponent(roomId)}&name=${encodeURIComponent(name)}`;
     ws = new WebSocket(url);
@@ -132,9 +132,9 @@
 
     ws.addEventListener('close', (e) => {
       currentRoom = null;
-      if (e.code === 4004) setStatus('error', 'Room not found');
-      else if (e.code === 4001) setStatus('error', 'Room full');
-      else setStatus('idle', 'Not connected');
+      if (e.code === 4004) setStatus('error', 'room not found');
+      else if (e.code === 4001) setStatus('error', 'room full');
+      else setStatus('idle', 'not connected');
       peers.clear();
       renderPeers();
       linkWrap.classList.add('hidden');
@@ -143,13 +143,13 @@
     });
 
     ws.addEventListener('error', () => {
-      setStatus('error', 'Connection error');
+      setStatus('error', 'connection error');
     });
   }
 
   async function createRoom() {
     if (!validName()) { inputName.focus(); return; }
-    setStatus('connecting', 'Creating room…');
+    setStatus('connecting', 'creating room…');
     btnCreate.disabled = true;
     try {
       const res = await fetch(`${SERVER.http}/room`, { method: 'POST' });
@@ -158,7 +158,7 @@
       inputRoom.value = roomId;
       connect(roomId);
     } catch {
-      setStatus('error', 'Could not reach server');
+      setStatus('error', 'could not reach the server');
     } finally {
       updateGate();
     }
@@ -184,8 +184,8 @@
   btnCopy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(shareUrl.textContent);
-      btnCopy.textContent = 'Copied';
-      setTimeout(() => { btnCopy.textContent = 'Copy'; }, 1200);
+      btnCopy.textContent = 'copied';
+      setTimeout(() => { btnCopy.textContent = 'copy'; }, 1200);
     } catch {}
   });
 
@@ -196,7 +196,7 @@
       setTimeout(() => connect(urlRoom), 200);
     } else {
       inputName.focus();
-      setStatus('idle', 'Enter a name to join');
+      setStatus('idle', 'enter a name first');
     }
   }
 
@@ -206,7 +206,7 @@
   if (btnHow && howEl) {
     btnHow.addEventListener('click', () => {
       const nowHidden = howEl.classList.toggle('hidden');
-      btnHow.textContent = nowHidden ? 'Install steps' : 'Hide steps';
+      btnHow.textContent = nowHidden ? 'install steps' : 'hide steps';
     });
   }
 

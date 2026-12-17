@@ -1,292 +1,183 @@
 <!DOCTYPE html>
-<html lang="en" data-root="../">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="theme-color" content="#09090b"/>
-  <meta name="description" content="The EvZero workshop: every project on the shelf: AiS, Spice, Qres, clipped, Watchparty, Sketch Fighter and more."/>
-  <title>EvZero / Work</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0a0b"/>
+  <meta name="description" content="Things Ritvik built from zero: almond, clipped, Spice, Qres and Watchparty, with more coming out of the archive soon."/>
+  <title>projects · EvZero</title>
   <link rel="canonical" href="https://evzero.org/projects/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="EvZero"/>
-  <meta property="og:title" content="EvZero / Work"/>
-  <meta property="og:description" content="The EvZero workshop: every project on the shelf: AiS, Spice, Qres, clipped, Watchparty, Sketch Fighter and more."/>
+  <meta property="og:title" content="projects · EvZero"/>
+  <meta property="og:description" content="Things built from zero, in a spiral you can scroll."/>
   <meta property="og:url" content="https://evzero.org/projects/"/>
   <meta property="og:image" content="https://evzero.org/assets/og.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image" content="https://evzero.org/assets/og.png"/>
-  <script>(function(d){var h=d.documentElement;h.classList.add('js');window.evzFailsafe=setTimeout(function(){h.classList.add('is-ready')},7000)})(document);</script>
+  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+    try{t=localStorage.getItem('evz-theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    h.setAttribute('data-theme',t);
+    if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
+    try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
+    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
   <link rel="icon" type="image/png" href="../assets/favicon.png"/>
+  <link rel="preload" href="../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/site.css?v=3.5"/>
-  <link rel="stylesheet" href="../css/projects.css?v=3.6"/>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.13"/>
 </head>
-<body data-page="work">
+<body data-page="projects">
 
-  <!-- Page curtain -->
-  <div class="loader" aria-hidden="true">
-    <div class="loader-brand">evzero</div>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-base"></div>
+    <canvas class="bg-silk"></canvas>
+    <div class="bg-vignette"></div>
   </div>
 
-  <!-- Top bar (site.js builds the sticker menu and the chapter dock) -->
-  <header class="topbar">
-    <a href="../" class="brand" data-transition>evzero</a>
-    <div class="topbar-right">
-      <nav class="topnav" aria-label="Primary">
-        <a href="../projects/" class="active" aria-current="page" data-transition><span data-scramble>Work</span></a>
-        <a href="../about/" data-transition><span data-scramble>About</span></a>
-      </nav>
-      <div class="topbar-tools">
-        <button class="palette-btn" type="button" aria-label="Search the site">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <button class="sound-btn" type="button" aria-pressed="false" aria-label="Turn sound on">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></svg>
-        </button>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-magnetic="0.2">
-          <span class="menu-btn-label">Menu</span>
-          <span class="menu-btn-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
+  <!-- Loader: a blank screen that asks about sound on a fresh visit -->
+  <div class="boot" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="top">
+    <a class="name" href="../" aria-label="Ritvik, home">{ r }</a>
+
+    <div class="top-r">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Turn sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4h3.4L11.6 5.6v12.8L6.9 14.6H3.5z" fill="currentColor"/><g class="snd-on" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.7 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="snd-off" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
+    <button class="mode" type="button" data-mode aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" data-menu aria-label="Site">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-items">
+        <span class="menu-word" aria-hidden="true"><span>menu</span><span class="menu-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+        <span class="sr-only" data-menu-sr>Open menu</span>
+      </button>
+      <div class="menu-items" id="menu-items">
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="./" aria-current="page">Projects</a></li>
+          <li><a href="../about/">About me</a></li>
+        </ul>
       </div>
+    </nav>
     </div>
   </header>
 
-  <div class="panels">
-  <main class="page panel-group">
+  <main class="pj" data-pj>
 
-    <!-- 01 / THE PICKER - every project as a sticker. Hover for a name, click to open. -->
-    <section class="section hero work-hero panel" data-chapter="Pick one">
-      <div class="warp" data-warp></div>
-      <div class="ph work-ph">
-        <div class="ph-top intro-fade" style="--id: 0.4s"><span><i class="dot"></i>( Work / The workshop )</span><span>11 on the shelf</span></div>
+    <!-- a spiral (after Pacôme Pertant) or a plain list -->
+    <div class="pj-views" role="group" aria-label="How to show the projects">
+      <button type="button" data-view="spiral" aria-pressed="true">spiral</button><span aria-hidden="true">·</span><button type="button" data-view="list" aria-pressed="false">list</button>
+    </div>
 
-        <h1 class="ph-title work-title">
-          <span class="sr-only">The workshop</span>
-          <span class="line-mask" aria-hidden="true"><span class="line">The <span class="accent">workshop</span></span></span>
-        </h1>
-
-        <div class="picker" aria-label="Projects">
-          <button class="pick" type="button" data-project="ais" style="--i: 0; --r: -7deg"><span class="tip">AiS<small>Alpha</small></span><span data-sticker="ais"></span></button>
-          <button class="pick" type="button" data-project="spice" style="--i: 1; --r: 6deg"><span class="tip">Spice<small>Alpha</small></span><span data-sticker="spice"></span></button>
-          <button class="pick" type="button" data-project="qres" style="--i: 2; --r: -4deg"><span class="tip">Qres<small>Shipped</small></span><span data-sticker="qres"></span></button>
-          <button class="pick" type="button" data-project="clipped" style="--i: 3; --r: 5deg"><span class="tip">clipped<small>Alpha</small></span><span data-sticker="clipped"></span></button>
-          <button class="pick" type="button" data-project="almond" style="--i: 4; --r: -6deg"><span class="tip">almond<small>Shipped</small></span><span data-sticker="almond"></span></button>
-          <button class="pick" type="button" data-project="watchparty" style="--i: 5; --r: 8deg"><span class="tip">Watchparty<small>Live</small></span><span data-sticker="watchparty"></span></button>
-          <button class="pick" type="button" data-project="sketch-fighter" style="--i: 6; --r: -9deg"><span class="tip">Sketch Fighter<small>Abandoned</small></span><span data-sticker="sketch"></span></button>
-          <button class="pick" type="button" data-project="pixel-cat" style="--i: 7; --r: 5deg"><span class="tip">Pixel cat<small>Live</small></span><span data-sticker="cat"></span></button>
-          <button class="pick" type="button" data-project="evzero-org" style="--i: 8; --r: -5deg"><span class="tip">evzero.org<small>Shipped</small></span><span data-sticker="site"></span></button>
-          <button class="pick" type="button" data-project="valorant-tracker" style="--i: 9; --r: 7deg"><span class="tip">Valorant tracker<small>Outdated</small></span><span data-sticker="tracker"></span></button>
-          <button class="pick" type="button" data-project="mystery" style="--i: 10; --r: -6deg"><span class="tip">???<small>Classified</small></span><span data-sticker="mystery"></span></button>
+    <!-- one tall track: the big word first (after ArtPill), then scrolling pops
+         the projects up into a spiral that turns as you keep going -->
+    <section class="pj-track" data-pj-track aria-labelledby="pj-title">
+      <div class="pj-stage" data-pj-stage>
+        <div class="pj-hero">
+          <h1 class="pj-title" id="pj-title">projects</h1>
+          <p class="pj-sub">6 out now · 2 discontinued</p>
         </div>
-
-        <div class="ph-bottom intro-fade" style="--id: 1.5s">
-          <p class="ph-lead">Eleven side projects, <span class="serif">all built from zero.</span> Three in alpha, five shipped, one abandoned, one past its prime and one I&rsquo;m not allowed to talk about.</p>
-          <span>Hover for a name &middot; click to open &darr;</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 / INDEX - the same eleven, in order -->
-    <section class="section index-sec panel" data-chapter="Index">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(01)</span><span class="k-name">Index</span><span class="k-line"></span><span class="k-meta">2025 / <span data-year>2026</span></span></div>
-
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>Everything, <span class="accent">in order.</span></h2>
-          <div class="sec-aside reveal"><p>Same shelf, less chaos. Every row opens the full case file: what it is, how it&rsquo;s built, where the code lives.</p></div>
-        </div>
-
-        <div class="pr-list">
-
-          <div class="pr-row reveal" data-project="ais" data-status="Alpha" data-kind="live" data-version="v0.1.6" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 01</span>
-            <span class="pr-stk" data-sticker="ais" aria-hidden="true"></span>
-            <span class="pr-title keep-case">AiS</span>
-            <span class="pr-desc">Agent-in-Sandbox. AI editing agents never touch real files. Proposed edits run inside a disposable container, and a person approves them on a plain security-check screen. Anti-cheat for AI.</span>
-            <span class="pr-tags">python &middot; docker &middot; security</span>
-            <span class="pr-status"><span class="chip live">Alpha</span><span class="pr-ver">v0.1.6</span></span>
+        <p class="pj-hint" aria-hidden="true">scroll to discover<span></span></p>
+        <ol class="pj-cards" data-pj-cards>
+          <li class="pj-card is-live" data-key="almond" data-status="shipped" data-ver="v1.0.0">
+            <a class="pj-link" href="../almond/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="almond"></span></span>
+              <span class="pj-name keep-case">almond</span>
+              <span class="pj-meta">shipped · v1.0.0</span>
+              <span class="pj-blurb">keeps ads out of your ai’s memory.</span>
+            </a>
+          </li>
+          <li class="pj-card is-live" data-key="clipped" data-status="alpha" data-ver="v0.2">
+            <a class="pj-link" href="../clipped/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="clipped"></span></span>
+              <span class="pj-name keep-case">clipped</span>
+              <span class="pj-meta">alpha · v0.2</span>
+              <span class="pj-blurb">twitch clips in, shorts out.</span>
+            </a>
+          </li>
+          <li class="pj-card is-live" data-key="securelabs" data-status="alpha" data-ver="v0.1.6">
+            <a class="pj-link" href="../securelabs/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="securelabs"></span></span>
+              <span class="pj-name keep-case">SecureLabs</span>
+              <span class="pj-meta">alpha · v0.1.6</span>
+              <span class="pj-blurb">see what your ai agent really did.</span>
+            </a>
+          </li>
+          <li class="pj-card is-live" data-key="spice" data-status="alpha" data-ver="v0.1.3">
+            <a class="pj-link" href="../spice/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="spice"></span></span>
+              <span class="pj-name keep-case">Spice</span>
+              <span class="pj-meta">alpha · v0.1.3</span>
+              <span class="pj-blurb">an overlay for your games.</span>
+            </a>
+          </li>
+          <li class="pj-card is-live" data-key="qres" data-status="shipped" data-ver="v1.0.3">
+            <a class="pj-link" href="../qres/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="qres"></span></span>
+              <span class="pj-name keep-case">Qres</span>
+              <span class="pj-meta">shipped · v1.0.3</span>
+              <span class="pj-blurb">your resolution, on a hotkey.</span>
+            </a>
+          </li>
+          <li class="pj-card is-live" data-key="watchparty" data-status="live" data-ver="web">
+            <a class="pj-link" href="../watchparty/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="watchparty"></span></span>
+              <span class="pj-name keep-case">Watchparty</span>
+              <span class="pj-meta">live · web</span>
+              <span class="pj-blurb">watch together, in sync.</span>
+            </a>
+          </li>
+          <li class="pj-card is-live is-gone" data-key="sketch" data-status="discontinued" data-ver="prototype">
+            <a class="pj-link" href="../sketch/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="sketch"></span></span>
+              <span class="pj-name keep-case">Sketch Fighter</span>
+              <span class="pj-meta">discontinued · prototype</span>
+              <span class="pj-blurb">draw a stage, then fight on it.</span>
+            </a>
+          </li>
+          <li class="pj-card is-live is-gone" data-key="tracker" data-status="discontinued" data-ver="web">
+            <a class="pj-link" href="../valorant/">
+              <span class="pj-frame"><span class="pj-art" data-sticker="tracker"></span></span>
+              <span class="pj-name keep-case">Valorant tracker</span>
+              <span class="pj-meta">discontinued · web</span>
+              <span class="pj-blurb">rank cards from a riot id.</span>
+            </a>
+          </li>
+        </ol>
+        <div class="pj-cap" data-pj-cap aria-hidden="true">
+          <div class="pj-cap-l">
+            <p class="pj-cap-n keep-case" data-cap-n>almond</p>
+            <p class="pj-cap-b" data-cap-b></p>
           </div>
-
-          <div class="pr-row reveal" data-project="spice" data-status="Alpha" data-kind="live" data-version="v0.1.3" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 02</span>
-            <span class="pr-stk" data-sticker="spice" aria-hidden="true"></span>
-            <span class="pr-title">Spice</span>
-            <span class="pr-desc">A desktop overlay for gamers. Crosshairs, custom images and input visualizers over any game, on any monitor. Anti-cheat-conscious by default.</span>
-            <span class="pr-tags">electron &middot; react &middot; win32</span>
-            <span class="pr-status"><span class="chip live">Alpha</span><span class="pr-ver">v0.1.3</span></span>
+          <div class="pj-cap-r">
+            <p class="pj-cap-m" data-cap-m></p>
+            <p class="pj-cap-i"><span data-cap-i>01</span> / 08</p>
+            <p class="pj-cap-go" data-cap-go></p>
           </div>
-
-          <div class="pr-row reveal" data-project="qres" data-status="Shipped" data-kind="live" data-version="v1.0.3" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 03</span>
-            <span class="pr-stk" data-sticker="qres" aria-hidden="true"></span>
-            <span class="pr-title">Qres</span>
-            <span class="pr-desc">Press a key, your resolution changes. Stretched-res toggling, refresh-rate control and game profiles, from the tray.</span>
-            <span class="pr-tags">electron &middot; c# &middot; win32</span>
-            <span class="pr-status"><span class="chip live">Shipped</span><span class="pr-ver">v1.0.3</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="clipped" data-status="Alpha" data-kind="live" data-version="v0.1.0" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 04</span>
-            <span class="pr-stk" data-sticker="clipped" aria-hidden="true"></span>
-            <span class="pr-title keep-case">clipped</span>
-            <span class="pr-desc">Twitch clips in, YouTube Shorts out. Finds what&rsquo;s trending, burns in word-by-word captions, writes the title and uploads, after you approve it or on autopilot.</span>
-            <span class="pr-tags">python &middot; ffmpeg &middot; whisper</span>
-            <span class="pr-status"><span class="chip live">Alpha</span><span class="pr-ver">v0.1.0</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="almond" data-status="Shipped" data-kind="live" data-version="v1.0.0" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 05</span>
-            <span class="pr-stk" data-sticker="almond" aria-hidden="true"></span>
-            <span class="pr-title keep-case">almond</span>
-            <span class="pr-desc">Some &ldquo;Summarize with AI&rdquo; buttons slip an ad into your AI&rsquo;s memory. A browser extension that reads those links first, opens a cleaned version, and helps you clean out what already got in.</span>
-            <span class="pr-tags">extension &middot; js &middot; security</span>
-            <span class="pr-status"><span class="chip live">Shipped</span><span class="pr-ver">v1.0.0</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="watchparty" data-status="Shipped" data-kind="live" data-version="Live" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 06</span>
-            <span class="pr-stk" data-sticker="watchparty" aria-hidden="true"></span>
-            <span class="pr-title">Watchparty</span>
-            <span class="pr-desc">Frame-synced video across browsers. YouTube and Twitch right on the site; the extension unlocks Netflix and other locked-down players.</span>
-            <span class="pr-tags">web &middot; extension &middot; websockets</span>
-            <span class="pr-status"><span class="chip live">Shipped</span><span class="pr-ver">Live</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="sketch-fighter" data-status="Abandoned" data-kind="old" data-version="Playable" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 07</span>
-            <span class="pr-stk" data-sticker="sketch" aria-hidden="true"></span>
-            <span class="pr-title">Sketch Fighter</span>
-            <span class="pr-desc">Draw a fighting-game stage on an index card, photograph it, and fight on it seconds later. Abandoned now, but the sample stages still play in the browser.</span>
-            <span class="pr-tags">flask &middot; phaser &middot; opencv</span>
-            <span class="pr-status"><span class="chip old">Abandoned</span><span class="pr-ver">Playable</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="pixel-cat" data-status="Shipped" data-kind="live" data-version="Live" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 08</span>
-            <span class="pr-stk" data-sticker="cat" aria-hidden="true"></span>
-            <span class="pr-title">Pixel cat</span>
-            <span class="pr-desc">The cat wandering every page of this site. Naps, stalks your cursor, pounces when it gets close, and meows when you click it.</span>
-            <span class="pr-tags">js &middot; svg &middot; pixel art</span>
-            <span class="pr-status"><span class="chip live">Shipped</span><span class="pr-ver">Live</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="evzero-org" data-status="Shipped" data-kind="live" data-version="v3.1" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 09</span>
-            <span class="pr-stk" data-sticker="site" aria-hidden="true"></span>
-            <span class="pr-title">evzero.org</span>
-            <span class="pr-desc">The site you&rsquo;re on. Warp-field heroes, a sticker menu, pages that slide over each other, and an obsessive amount of purple. No framework.</span>
-            <span class="pr-tags">html &middot; css &middot; js</span>
-            <span class="pr-status"><span class="chip live">Shipped</span><span class="pr-ver">v3.1</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="valorant-tracker" data-status="Outdated" data-kind="old" data-version="v0.1" role="button" tabindex="0" data-cursor-label="View">
-            <span class="pr-idx">/ 10</span>
-            <span class="pr-stk" data-sticker="tracker" aria-hidden="true"></span>
-            <span class="pr-title">Valorant tracker</span>
-            <span class="pr-desc">Riot ID in, rank card and recent match log out. Henrik&rsquo;s API, proxied server-side so the key never touches the browser.</span>
-            <span class="pr-tags">web &middot; api &middot; val</span>
-            <span class="pr-status"><span class="chip old">Outdated</span><span class="pr-ver">v0.1</span></span>
-          </div>
-
-          <div class="pr-row reveal" data-project="mystery" data-status="Classified" data-kind="wip" data-version="? ? ?" role="button" tabindex="0" data-cursor-label="???">
-            <span class="pr-idx">/ 11</span>
-            <span class="pr-stk" data-sticker="mystery" aria-hidden="true"></span>
-            <span class="pr-title">???</span>
-            <span class="pr-desc">Something quiet, cooking in the background. More when it&rsquo;s ready.</span>
-            <span class="pr-tags">classified &middot; soon</span>
-            <span class="pr-status"><span class="chip wip">Classified</span><span class="pr-ver">? ? ?</span></span>
-          </div>
-
         </div>
       </div>
     </section>
 
+    <!-- Bottom right: the player -->
+    <div class="player" data-player aria-label="Music player">
+      <div class="pl-ctrl">
+        <button type="button" data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+        <button type="button" data-play aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
+      </div>
+      <div class="pl-track"><span class="sr-only" aria-live="polite" data-sr></span><div class="pl-marquee" data-marquee aria-hidden="true"></div></div>
+      <div class="pl-time"><span data-now>0:00</span><span class="pl-total">/<span data-total>0:00</span></span></div>
+    </div>
   </main>
-
-  <!-- Footer -->
-  <footer class="site-footer panel" data-chapter="Say hi">
-    <div class="footer-inner">
-      <div class="kicker"><span class="k-idx"><i class="dot"></i>(&infin;)</span><span class="k-name">Your move</span><span class="k-line"></span><span class="k-meta">evzero.org / work</span></div>
-      <div class="footer-top">
-        <div class="footer-cta">
-          <h2 class="footer-title" data-split>Got an idea? <span class="accent">Say hi.</span></h2>
-          <p class="footer-sub reveal">Collabs, bug reports, job offers, cat pictures. I read all of it, and I reply faster than is probably healthy.</p>
-          <div class="reveal d1"><a class="footer-mail" href="mailto:r@evzero.org">r@evzero.org</a></div>
-          <div class="footer-actions reveal d2">
-            <a href="../about/" class="btn shine" data-transition data-magnetic>Start a conversation <span class="arrow">&rarr;</span></a>
-            <a href="../" class="btn ghost" data-transition data-magnetic>Back home <span class="arrow">&rarr;</span></a>
-          </div>
-        </div>
-        <div class="footer-cols reveal d2">
-          <nav class="footer-col" aria-label="Site">
-            <h3>Site</h3>
-            <a href="../" data-transition>Home</a>
-            <a href="../projects/" data-transition>Work</a>
-            <a href="../about/" data-transition>About</a>
-          </nav>
-          <nav class="footer-col" aria-label="Projects">
-            <h3>Projects</h3>
-            <a href="../ais/" data-transition>AiS</a>
-            <a href="../spice/" data-transition>Spice</a>
-            <a href="../qres/" data-transition>Qres</a>
-            <a href="../clipped/" data-transition>clipped</a>
-            <a href="../almond/" data-transition>almond</a>
-            <a href="../watchparty/" data-transition>Watchparty</a>
-            <a href="../projects/#pixel-cat" data-transition>Pixel cat</a>
-          </nav>
-          <nav class="footer-col" aria-label="Elsewhere">
-            <h3>Elsewhere</h3>
-            <a href="https://youtube.com/@evzero" target="_blank" rel="noreferrer noopener">YouTube</a>
-            <a href="https://discord.gg/hrN8ye6nrF" target="_blank" rel="noreferrer noopener">Discord</a>
-            <a href="https://twitch.tv/evzero" target="_blank" rel="noreferrer noopener">Twitch</a>
-            <a href="https://github.com/ritviksajeev" target="_blank" rel="noreferrer noopener">GitHub</a>
-          </nav>
-        </div>
-      </div>
-      <div class="footer-bottom"><span>evzero.org / v3.1</span><span>Built from absolute zero</span><span>&copy; <span data-year>2026</span> evzero</span></div>
-      <div class="wordpill" aria-hidden="true">
-        <span class="wordpill-clip"><span class="wordpill-text" data-fit="rise"><span class="ev">EV</span><span class="zero">ZERO</span></span></span>
-        <span class="toss" data-sticker="cat" style="--x: 12%; --y: 22%; --r: -14deg"></span>
-        <span class="toss" data-sticker="ais" style="--x: 36%; --y: 84%; --r: 9deg; --bd: -2s"></span>
-        <span class="toss" data-sticker="home" style="--x: 61%; --y: 12%; --r: 12deg; --bd: -4s"></span>
-        <span class="toss" data-sticker="spice" style="--x: 88%; --y: 74%; --r: -8deg; --bd: -1s"></span>
-      </div>
-    </div>
-  </footer>
-  </div>
-
-  <!-- Case file - the picked sticker on the left, its spec sheet on the right.
-       Lives outside .panels so position: fixed stays anchored to the screen. -->
-  <div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" aria-hidden="true">
-    <div class="case-backdrop"></div>
-    <div class="case-stage">
-      <div class="case-art" aria-hidden="true"></div>
-      <div class="case-nav">
-        <button type="button" class="case-prev" aria-label="Previous project">&lsaquo;</button>
-        <span class="case-count">01 / 10</span>
-        <button type="button" class="case-next" aria-label="Next project">&rsaquo;</button>
-      </div>
-    </div>
-    <article class="case-panel" data-lenis-prevent>
-      <button type="button" class="case-close" aria-label="Close">&times;</button>
-      <div class="case-top"><span class="chip case-chip"></span><span class="case-ver"></span></div>
-      <h2 class="case-title" id="case-title"></h2>
-      <div class="case-desc"></div>
-      <dl class="spec case-spec"></dl>
-      <div class="case-files-label">Files worth opening</div>
-      <div class="case-files"></div>
-      <div class="case-actions"></div>
-    </article>
-  </div>
-
-  <script src="../js/vendor/lenis.min.js?v=3.5"></script>
-  <script src="../js/site.js?v=3.7"></script>
-  <script src="../js/cat.js?v=3.5"></script>
-  <script src="../js/projects.js?v=3.8"></script>
+  <noscript><style>html.is-booting .top{opacity:1!important;translate:none!important}.pj-views,.pj-hint,.pj-cap{display:none}</style></noscript>
+  <script src="../js/v4.js?v=4.13"></script>
 </body>
 </html>

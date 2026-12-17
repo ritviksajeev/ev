@@ -1,336 +1,114 @@
 <!DOCTYPE html>
-<html lang="en" data-root="../">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="theme-color" content="#09090b"/>
-  <meta name="description" content="Qres: press a key, your resolution changes. Stretched-res toggling, refresh-rate control and game profiles for Windows."/>
-  <title>Qres: resolution hotkeys for Windows / EvZero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0a0b"/>
+  <meta name="description" content="Qres changes your screen resolution with one hotkey. Stretched res made easy. For Windows."/>
+  <title>Qres · EvZero</title>
   <link rel="canonical" href="https://evzero.org/qres/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="EvZero"/>
-  <meta property="og:title" content="Qres: resolution hotkeys for Windows / EvZero"/>
-  <meta property="og:description" content="Qres: press a key, your resolution changes. Stretched-res toggling, refresh-rate control and game profiles for Windows."/>
+  <meta property="og:title" content="Qres · EvZero"/>
+  <meta property="og:description" content="Qres changes your screen resolution with one hotkey. Stretched res made easy. For Windows."/>
   <meta property="og:url" content="https://evzero.org/qres/"/>
   <meta property="og:image" content="https://evzero.org/assets/og-qres.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image" content="https://evzero.org/assets/og-qres.png"/>
-  <script>(function(d){var h=d.documentElement;h.classList.add('js');window.evzFailsafe=setTimeout(function(){h.classList.add('is-ready')},7000)})(document);</script>
+  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+    try{t=localStorage.getItem('evz-theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    h.setAttribute('data-theme',t);
+    if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
+    try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
+    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
   <link rel="icon" type="image/png" href="../assets/favicon.png"/>
+  <link rel="preload" href="../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/site.css?v=3.5"/>
-  <link rel="stylesheet" href="../css/product.css?v=3.11"/>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.13"/>
 </head>
-<body data-page="qres">
+<body data-page="product">
 
-  <!-- Page curtain -->
-  <div class="loader" aria-hidden="true">
-    <div class="loader-brand">evzero</div>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-base"></div>
+    <canvas class="bg-silk"></canvas>
+    <div class="bg-vignette"></div>
   </div>
 
-  <!-- Top bar (site.js builds the sticker menu and the chapter dock) -->
-  <header class="topbar">
-    <a href="../" class="brand" data-transition>evzero</a>
-    <div class="topbar-right">
-      <nav class="topnav" aria-label="Primary">
-        <a href="../projects/" data-transition><span data-scramble>Work</span></a>
-        <a href="../about/" data-transition><span data-scramble>About</span></a>
-      </nav>
-      <div class="topbar-tools">
-        <button class="palette-btn" type="button" aria-label="Search the site">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <button class="sound-btn" type="button" aria-pressed="false" aria-label="Turn sound on">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></svg>
-        </button>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-magnetic="0.2">
-          <span class="menu-btn-label">Menu</span>
-          <span class="menu-btn-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
+  <!-- Loader: a blank screen that asks about sound on a fresh visit -->
+  <div class="boot" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="top">
+    <a class="name" href="../" aria-label="Ritvik, home">{ r }</a>
+
+    <div class="top-r">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Turn sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4h3.4L11.6 5.6v12.8L6.9 14.6H3.5z" fill="currentColor"/><g class="snd-on" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.7 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="snd-off" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
+    <button class="mode" type="button" data-mode aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" data-menu aria-label="Site">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-items">
+        <span class="menu-word" aria-hidden="true"><span>menu</span><span class="menu-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+        <span class="sr-only" data-menu-sr>Open menu</span>
+      </button>
+      <div class="menu-items" id="menu-items">
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../projects/" aria-current="true">Projects</a></li>
+          <li><a href="../about/">About me</a></li>
+        </ul>
       </div>
+    </nav>
     </div>
   </header>
 
-  <div class="panels">
-  <main class="page panel-group">
+  <main class="pp" data-pp>
 
-    <!-- HERO -->
-    <section class="section hero pd-hero panel" data-chapter="Qres">
-      <div class="warp" data-warp></div>
-      <div class="wrap">
-        <div class="pd-grid">
-          <div class="pd-text">
-            <div class="pd-crumb intro-fade" style="--id: 0.3s"><i class="dot"></i><a href="../projects/" data-transition>Work</a><span>/</span><span>Qres</span></div>
-            <h1 class="pd-title">
-              <span class="pd-stk" data-sticker="qres" aria-hidden="true"></span>
-              <span class="line-mask"><span class="line">Qres</span></span>
-            </h1>
-            <div class="chips intro-fade" style="--id: 0.7s">
-              <span class="chip accent">v1.0.3</span>
-              <span class="chip">Windows &middot; x64</span>
-              <span class="chip">MIT</span>
-            </div>
-            <p class="pd-lead intro-fade" style="--id: 0.8s">
-              Press a key. Your resolution changes. <span class="serif">Press it again, it changes back.</span>
-            </p>
-            <p class="pd-sub intro-fade" style="--id: 0.85s">
-              Built for stretched-res players tired of Settings &rarr; System &rarr; Display &rarr; Advanced &rarr; three dropdowns &rarr; confirm, every single time they switch games.
-            </p>
-            <div class="pd-cta intro-fade" style="--id: 0.9s">
-              <a href="https://github.com/ritviksajeev/Qres/releases" class="btn shine big" target="_blank" rel="noreferrer noopener" data-magnetic="0.15">
-                <span aria-hidden="true">&darr;</span>
-                <span class="btn-col">Download<small>Windows x64 &middot; installer or portable zip</small></span>
-              </a>
-              <a href="https://github.com/ritviksajeev/Qres" class="btn ghost big" target="_blank" rel="noreferrer noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
-                Source on GitHub
-              </a>
-            </div>
-            <p class="pd-note intro-fade" style="--id: 1s">
-              No admin needed &middot; Settings live in <code>%APPDATA%\Qres\</code>
-            </p>
-          </div>
-
-          <!-- Right: the app window, rebuilt in markup -->
-          <div class="pd-visual intro-fade" style="--id: 0.6s" aria-hidden="true">
-            <div class="qr-mock">
-              <div class="qr-mock-titlebar">
-                <div class="qr-mock-brand">
-                  <svg viewBox="0 0 24 24" fill="none" width="14" height="14" stroke="#b4a5ff" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="1.6" y="4.4" width="20.8" height="15.2" rx="3" stroke-width="1.9"/>
-                    <path d="M8.2 12h7.6" stroke-width="1.7"/>
-                    <path d="M8.6 9.6 6 12l2.6 2.4M15.4 9.6 18 12l-2.6 2.4" stroke-width="1.7"/>
-                  </svg>
-                  <span class="qr-mock-name">Qres</span>
-                  <span class="qr-mock-ver">v1.0.3</span>
-                </div>
-                <div class="qr-mock-tools"><span></span><span></span></div>
-              </div>
-
-              <div class="qr-mock-controls">
-                <span class="qr-mock-select">Auto &middot; monitor under cursor</span>
-                <span class="qr-mock-icon"></span>
-                <span class="qr-mock-icon"></span>
-              </div>
-
-              <div class="qr-mock-status">
-                <span><i></i>LG ULTRAGEAR &middot; AUTO</span>
-                <span class="qr-mock-mono">1920<em>&times;</em>1080 &middot; 240HZ</span>
-              </div>
-
-              <div class="qr-mock-eyebrow"><span><span class="num">01 /</span> Resolutions</span></div>
-              <div class="qr-mock-grid">
-                <div class="qr-mock-tile active"><b>1920<em>&times;</em>1080</b><span>Native &middot; 16:9</span></div>
-                <div class="qr-mock-tile"><b>1728<em>&times;</em>1080</b><span>Stretched &middot; 16:10</span></div>
-                <div class="qr-mock-tile"><b>1620<em>&times;</em>1080</b><span>Stretched &middot; 3:2</span></div>
-                <div class="qr-mock-tile"><b>1440<em>&times;</em>1080</b><span>Stretched &middot; 4:3</span></div>
-                <div class="qr-mock-tile"><b>1600<em>&times;</em>900</b><span>Low &middot; 16:9</span></div>
-                <div class="qr-mock-tile"><b>1280<em>&times;</em>720</b><span>Low &middot; 16:9</span></div>
-              </div>
-
-              <div class="qr-mock-eyebrow spaced">
-                <span><span class="num">03 /</span> Hotkey</span>
-                <span class="qr-mock-live">Live</span>
-              </div>
-              <div class="qr-mock-row">
-                <span class="qr-mock-key"><b>Ctrl</b><b>Alt</b><b>R</b></span>
-                <span class="qr-mock-btn">Stop hotkey</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section class="pp-hero">
+      <div class="pp-copy">
+        <a class="pp-crumb" href="../projects/">projects</a>
+        <h1 class="pp-name keep-case" style="--fit:4">Qres</h1>
+        <p class="pp-line">your resolution, on a hotkey.</p>
+        <p class="pp-meta"><span class="pp-chip">shipped</span><span>v1.0.3</span><span>windows x64</span><span>mit</span></p>
+        <div class="pp-cta"><a class="pill" data-pill href="https://github.com/ritviksajeev/Qres/releases">download</a><a class="pp-link" href="https://github.com/ritviksajeev/Qres" rel="noopener" target="_blank">source ↗</a></div>
       </div>
+      <div class="pp-frame" aria-hidden="true"><span data-sticker="qres"></span></div>
     </section>
 
-    <!-- FEATURES -->
-    <section class="section panel" data-chapter="What it does">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(01)</span><span class="k-name">Capability</span><span class="k-line"></span><span class="k-meta">06 features</span></div>
-
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>One key. <span class="accent">Everything else is detail.</span></h2>
-          <div class="sec-aside reveal"><p>The hotkey is the product. The rest exists so that pressing it always does the right thing.</p></div>
-        </div>
-
-        <div class="feat-grid">
-          <div class="feat glow reveal">
-            <div class="feat-num">01</div>
-            <h3>Hotkey toggle</h3>
-            <p>Click the key field and press whatever combination you want. It records what you actually pressed, not a guess from a dropdown. Works from inside a fullscreen game. Pick the native/stretched pair once; the hotkey and the tray menu both use it.</p>
-          </div>
-          <div class="feat glow reveal d1">
-            <div class="feat-num">02</div>
-            <h3>Refresh rate, done right</h3>
-            <p>Every change carries a rate. Leave it on <em>Highest available</em> and Qres asks for the fastest rate <strong>at that resolution</strong>, so dropping to 1440&times;1080 keeps your 240 Hz instead of quietly falling back to 60. Or pin one.</p>
-          </div>
-          <div class="feat glow reveal d2">
-            <div class="feat-num">03</div>
-            <h3>Grid built from your panel</h3>
-            <p>No hardcoded list. Qres enumerates every mode your display reports and lays out the useful ones: native, the stretched widths that keep your vertical lines, and same-shape lower resolutions.</p>
-          </div>
-          <div class="feat glow reveal">
-            <div class="feat-num">04</div>
-            <h3>Game profiles</h3>
-            <p>Name a process and a resolution. Qres switches when the game launches and restores native when it exits. No hotkey, no thinking. Presets for Valorant, CS2, Apex, Fortnite, Overwatch and more.</p>
-          </div>
-          <div class="feat glow reveal d1">
-            <div class="feat-num">05</div>
-            <h3>Per-monitor targeting</h3>
-            <p><code>Auto</code> changes whichever monitor your mouse is on when the hotkey fires, the one you&rsquo;re playing on. Or pin a specific display. Rename them too: &ldquo;LG ULTRAGEAR&rdquo; becomes &ldquo;Main&rdquo;, stored against the monitor&rsquo;s hardware id so it survives a replug.</p>
-          </div>
-          <div class="feat glow reveal d2">
-            <div class="feat-num">06</div>
-            <h3>A real safety net</h3>
-            <p>Changes made in the window start a 15-second countdown and revert themselves if you never confirm, so a mode your monitor can&rsquo;t display never leaves you on a black screen. Hotkey switches skip the dialog, so nothing lands on top of your game.</p>
-          </div>
-        </div>
-      </div>
+    <section class="pp-sec" id="what" aria-labelledby="h-what">
+      <h2 class="pp-h" id="h-what">what it does</h2>
+      <ol class="pp-rows">
+        <li><span class="pp-n">01</span><span class="pp-t">one key</span><span class="pp-d">flips between native and stretched.</span></li>
+        <li><span class="pp-n">02</span><span class="pp-t">full speed</span><span class="pp-d">keeps your refresh rate.</span></li>
+        <li><span class="pp-n">03</span><span class="pp-t">per game</span><span class="pp-d">switches when the game opens.</span></li>
+      </ol>
     </section>
 
-    <!-- HOW IT WORKS -->
-    <section class="section panel" data-chapter="Under the hood">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(02)</span><span class="k-name">Under the hood</span><span class="k-line"></span><span class="k-meta">No native module</span></div>
+    <footer class="pp-foot">
+      <nav aria-label="More"><a href="../projects/">all projects</a></nav>
+      <span>built from zero.</span>
+    </footer>
 
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>No native <span class="accent">module.</span></h2>
-          <div class="sec-aside reveal">
-            <p>Node can&rsquo;t call Win32 display APIs on its own, and shipping a prebuilt binary or a native addon means an ABI to keep matched forever. Qres takes a third route.</p>
-          </div>
-        </div>
-
-        <div class="steps three">
-          <div class="step glow reveal">
-            <div class="step-num">01</div>
-            <h3>A 500-line C# CLI</h3>
-            <p><code>native/QresDisplay.cs</code> enumerates displays and applies modes through <code>ChangeDisplaySettingsEx</code>, printing JSON.</p>
-          </div>
-          <div class="step glow reveal d1">
-            <div class="step-num">02</div>
-            <h3>Compiled on first run</h3>
-            <p>With the <code>csc.exe</code> already inside Windows. Cached in <code>%LOCALAPPDATA%</code>, keyed by a hash of the source. No SDK, no node-gyp, no committed binary.</p>
-          </div>
-          <div class="step glow reveal d2">
-            <div class="step-num">03</div>
-            <h3>~20 ms a call</h3>
-            <p>Every switch after that is a plain <code>execFile</code>. Fast enough that the hotkey feels instant, and the helper is runnable by hand if you ever want to debug it.</p>
-          </div>
-        </div>
-
-        <div class="callout glow reveal">
-          <div class="callout-mark">&check;</div>
-          <div>
-            <h3>Anti-cheat</h3>
-            Qres calls the same Windows API the Settings app uses. Nothing is injected into any process, no game memory is read, no input is synthesised. The global hotkey is an OS-level key reservation, not a keyboard hook. There is nothing here for EAC, BattlEye or Vanguard to object to.
-          </div>
-        </div>
+    <!-- Bottom right: the player -->
+    <div class="player" data-player aria-label="Music player">
+      <div class="pl-ctrl">
+        <button type="button" data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+        <button type="button" data-play aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
       </div>
-    </section>
-
-    <!-- SCALING NOTE + DOWNLOAD -->
-    <section class="section panel" data-chapter="GPU scaling">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(03)</span><span class="k-name">One thing to set</span><span class="k-line"></span><span class="k-meta">Windows 10 / 11</span></div>
-
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>GPU scaling, <span class="accent">once.</span></h2>
-          <div class="sec-aside reveal">
-            <p>Qres sets the resolution. Whether the picture fills your panel or sits in black bars is your GPU&rsquo;s scaling setting, and no application can change that for you. Set it once and forget it.</p>
-          </div>
-        </div>
-
-        <div class="steps three">
-          <div class="step glow reveal">
-            <span class="tag">NVIDIA</span>
-            <p>Control Panel &rarr; Adjust desktop size and position &rarr; Scaling <code>Full-screen</code>, Perform scaling on <code>GPU</code>, tick <em>Override the scaling mode set by games and programs</em>.</p>
-          </div>
-          <div class="step glow reveal d1">
-            <span class="tag">AMD</span>
-            <p>Adrenalin &rarr; Display &rarr; GPU Scaling <code>On</code>, Scaling Mode <code>Full panel</code>.</p>
-          </div>
-          <div class="step glow reveal d2">
-            <span class="tag">Intel</span>
-            <p>Graphics Command Center &rarr; Display &rarr; Scale <code>Full Screen</code>.</p>
-          </div>
-        </div>
-
-        <div class="spec pd-spec reveal">
-          <div class="spec-row"><span class="k">OS</span><span class="v">Windows 10 / 11 (x64)</span></div>
-          <div class="spec-row"><span class="k">Perms</span><span class="v">No admin. No code-signing yet &rarr; SmartScreen may warn on first run &middot; &ldquo;More info &rarr; Run anyway&rdquo;.</span></div>
-          <div class="spec-row"><span class="k">Config</span><span class="v"><code>%APPDATA%\Qres\qres.json</code> &middot; safe to delete</span></div>
-          <div class="spec-row"><span class="k">License</span><span class="v">MIT &middot; source is on GitHub</span></div>
-        </div>
-
-        <div class="pd-bottom-cta reveal">
-          <a href="https://github.com/ritviksajeev/Qres/releases" class="btn shine big" target="_blank" rel="noreferrer noopener" data-magnetic="0.15">
-            <span aria-hidden="true">&darr;</span>
-            <span class="btn-col">Download Qres v1.0.3<small>Windows x64 &middot; installer or portable zip</small></span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer panel" data-chapter="Say hi">
-    <div class="footer-inner">
-      <div class="kicker"><span class="k-idx"><i class="dot"></i>(&infin;)</span><span class="k-name">Your move</span><span class="k-line"></span><span class="k-meta">evzero.org / qres</span></div>
-      <div class="footer-top">
-        <div class="footer-cta">
-          <h2 class="footer-title" data-split>Got an idea? <span class="accent">Say hi.</span></h2>
-          <p class="footer-sub reveal">Collabs, bug reports, job offers, cat pictures. I read all of it, and I reply faster than is probably healthy.</p>
-          <div class="reveal d1"><a class="footer-mail" href="mailto:r@evzero.org">r@evzero.org</a></div>
-          <div class="footer-actions reveal d2">
-            <a href="../about/" class="btn shine" data-transition data-magnetic>Start a conversation <span class="arrow">&rarr;</span></a>
-            <a href="../projects/" class="btn ghost" data-transition data-magnetic>All projects <span class="arrow">&rarr;</span></a>
-          </div>
-        </div>
-        <div class="footer-cols reveal d2">
-          <nav class="footer-col" aria-label="Site">
-            <h3>Site</h3>
-            <a href="../" data-transition>Home</a>
-            <a href="../projects/" data-transition>Work</a>
-            <a href="../about/" data-transition>About</a>
-          </nav>
-          <nav class="footer-col" aria-label="Projects">
-            <h3>Projects</h3>
-            <a href="../ais/" data-transition>AiS</a>
-            <a href="../spice/" data-transition>Spice</a>
-            <a href="../qres/" data-transition>Qres</a>
-            <a href="../clipped/" data-transition>clipped</a>
-            <a href="../almond/" data-transition>almond</a>
-            <a href="../watchparty/" data-transition>Watchparty</a>
-            <a href="../projects/#pixel-cat" data-transition>Pixel cat</a>
-          </nav>
-          <nav class="footer-col" aria-label="Elsewhere">
-            <h3>Elsewhere</h3>
-            <a href="https://youtube.com/@evzero" target="_blank" rel="noreferrer noopener">YouTube</a>
-            <a href="https://discord.gg/hrN8ye6nrF" target="_blank" rel="noreferrer noopener">Discord</a>
-            <a href="https://twitch.tv/evzero" target="_blank" rel="noreferrer noopener">Twitch</a>
-            <a href="https://github.com/ritviksajeev" target="_blank" rel="noreferrer noopener">GitHub</a>
-          </nav>
-        </div>
-      </div>
-      <div class="footer-bottom"><span>evzero.org / v3.1</span><span>Built from absolute zero</span><span>&copy; <span data-year>2026</span> evzero</span></div>
-      <div class="wordpill" aria-hidden="true">
-        <span class="wordpill-clip"><span class="wordpill-text" data-fit="rise"><span class="ev">EV</span><span class="zero">ZERO</span></span></span>
-        <span class="toss" data-sticker="cat" style="--x: 12%; --y: 22%; --r: -14deg"></span>
-        <span class="toss" data-sticker="ais" style="--x: 36%; --y: 84%; --r: 9deg; --bd: -2s"></span>
-        <span class="toss" data-sticker="home" style="--x: 61%; --y: 12%; --r: 12deg; --bd: -4s"></span>
-        <span class="toss" data-sticker="spice" style="--x: 88%; --y: 74%; --r: -8deg; --bd: -1s"></span>
-      </div>
+      <div class="pl-track"><span class="sr-only" aria-live="polite" data-sr></span><div class="pl-marquee" data-marquee aria-hidden="true"></div></div>
+      <div class="pl-time"><span data-now>0:00</span><span class="pl-total">/<span data-total>0:00</span></span></div>
     </div>
-  </footer>
-  </div>
-
-  <script src="../js/vendor/lenis.min.js?v=3.5"></script>
-  <script src="../js/site.js?v=3.7"></script>
-  <script src="../js/cat.js?v=3.5"></script>
+  </main>
+  <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
+  <script src="../js/v4.js?v=4.13"></script>
 </body>
 </html>

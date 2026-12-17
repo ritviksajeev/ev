@@ -1,323 +1,115 @@
 <!DOCTYPE html>
-<html lang="en" data-root="../">
+<html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="theme-color" content="#09090b"/>
-  <meta name="description" content="Spice, a desktop overlay for gamers. Crosshairs, custom images and input visualizers over any game, on any monitor. Anti-cheat-conscious by default."/>
-  <title>Spice: desktop overlay for gamers / EvZero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0a0b"/>
+  <meta name="description" content="Spice is an overlay for your games: crosshairs, images and input visualizers on any monitor. For Windows."/>
+  <title>Spice · EvZero</title>
   <link rel="canonical" href="https://evzero.org/spice/"/>
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="EvZero"/>
-  <meta property="og:title" content="Spice: desktop overlay for gamers / EvZero"/>
-  <meta property="og:description" content="Spice, a desktop overlay for gamers. Crosshairs, custom images and input visualizers over any game, on any monitor. Anti-cheat-conscious by default."/>
+  <meta property="og:title" content="Spice · EvZero"/>
+  <meta property="og:description" content="Spice is an overlay for your games: crosshairs, images and input visualizers on any monitor. For Windows."/>
   <meta property="og:url" content="https://evzero.org/spice/"/>
   <meta property="og:image" content="https://evzero.org/assets/og-spice.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image" content="https://evzero.org/assets/og-spice.png"/>
-  <script>(function(d){var h=d.documentElement;h.classList.add('js');window.evzFailsafe=setTimeout(function(){h.classList.add('is-ready')},7000)})(document);</script>
+  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+    try{t=localStorage.getItem('evz-theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    h.setAttribute('data-theme',t);
+    if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
+    try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
+    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
   <link rel="icon" type="image/png" href="../assets/favicon.png"/>
+  <link rel="preload" href="../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/site.css?v=3.5"/>
-  <link rel="stylesheet" href="../css/product.css?v=3.11"/>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.13"/>
 </head>
-<body data-page="spice">
+<body data-page="product">
 
-  <!-- Page curtain -->
-  <div class="loader" aria-hidden="true">
-    <div class="loader-brand">evzero</div>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-base"></div>
+    <canvas class="bg-silk"></canvas>
+    <div class="bg-vignette"></div>
   </div>
 
-  <!-- Top bar (site.js builds the sticker menu and the chapter dock) -->
-  <header class="topbar">
-    <a href="../" class="brand" data-transition>evzero</a>
-    <div class="topbar-right">
-      <nav class="topnav" aria-label="Primary">
-        <a href="../projects/" data-transition><span data-scramble>Work</span></a>
-        <a href="../about/" data-transition><span data-scramble>About</span></a>
-      </nav>
-      <div class="topbar-tools">
-        <button class="palette-btn" type="button" aria-label="Search the site">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <button class="sound-btn" type="button" aria-pressed="false" aria-label="Turn sound on">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></svg>
-        </button>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-magnetic="0.2">
-          <span class="menu-btn-label">Menu</span>
-          <span class="menu-btn-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
+  <!-- Loader: a blank screen that asks about sound on a fresh visit -->
+  <div class="boot" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="top">
+    <a class="name" href="../" aria-label="Ritvik, home">{ r }</a>
+
+    <div class="top-r">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Turn sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4h3.4L11.6 5.6v12.8L6.9 14.6H3.5z" fill="currentColor"/><g class="snd-on" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.7 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="snd-off" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
+    <button class="mode" type="button" data-mode aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" data-menu aria-label="Site">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-items">
+        <span class="menu-word" aria-hidden="true"><span>menu</span><span class="menu-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+        <span class="sr-only" data-menu-sr>Open menu</span>
+      </button>
+      <div class="menu-items" id="menu-items">
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../projects/" aria-current="true">Projects</a></li>
+          <li><a href="../about/">About me</a></li>
+        </ul>
       </div>
+    </nav>
     </div>
   </header>
 
-  <div class="panels">
-  <main class="page panel-group">
+  <main class="pp" data-pp>
 
-    <!-- HERO -->
-    <section class="section hero pd-hero panel" data-chapter="Spice">
-      <div class="warp" data-warp></div>
-      <div class="wrap">
-        <div class="pd-grid">
-          <div class="pd-text">
-            <div class="pd-crumb intro-fade" style="--id: 0.3s"><i class="dot"></i><a href="../projects/" data-transition>Work</a><span>/</span><span>Spice</span></div>
-            <h1 class="pd-title">
-              <span class="pd-stk" data-sticker="spice" aria-hidden="true"></span>
-              <span class="line-mask"><span class="line">Spice</span></span>
-            </h1>
-            <div class="chips intro-fade" style="--id: 0.7s">
-              <span class="chip accent">v0.1.3-alpha</span>
-              <span class="chip">Windows &middot; x64</span>
-              <span class="chip">115 MB</span>
-            </div>
-            <p class="pd-lead intro-fade" style="--id: 0.8s">
-              A desktop overlay for gamers. It floats crosshairs, your own images and input visualizers over
-              any game, on any monitor, <span class="serif">and it stays out of the game&rsquo;s way.</span>
-            </p>
-            <div class="pd-cta intro-fade" style="--id: 0.9s">
-              <a href="https://github.com/ritviksajeev/spice/releases/download/v0.1.3-alpha/Spice-v0.1.3-alpha-win-x64.zip" class="btn shine big" data-magnetic="0.15">
-                <span aria-hidden="true">&darr;</span>
-                <span class="btn-col">Download<small>Spice-v0.1.3-alpha-win-x64.zip &middot; 115 MB</small></span>
-              </a>
-              <a href="https://github.com/ritviksajeev/spice" class="btn ghost big" target="_blank" rel="noreferrer noopener">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
-                Source on GitHub
-              </a>
-            </div>
-            <p class="pd-note intro-fade" style="--id: 1s">
-              Login password (alpha): <code>alphatest1</code> &middot; Settings save to <code>%APPDATA%\spice\</code>
-            </p>
-          </div>
-
-          <!-- Right: the manager window, rebuilt in markup -->
-          <div class="pd-visual intro-fade" style="--id: 0.6s" aria-hidden="true">
-            <div class="spice-mock">
-              <div class="spice-mock-titlebar">
-                <div class="spice-mock-brand">
-                  <svg viewBox="0 0 22 22" fill="none" width="14" height="14" stroke="#b4a5ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 8L2 2L8 2"/><path d="M14 2L20 2L20 8"/><path d="M2 14L2 20L8 20"/><path d="M14 20L20 20L20 14"/>
-                  </svg>
-                  <span>SPICE</span>
-                  <span class="spice-mock-by">by EvZero</span>
-                  <span class="spice-mock-alpha">ALPHA</span>
-                </div>
-                <div class="spice-mock-tools"><span></span><span></span><span></span></div>
-              </div>
-              <div class="spice-mock-body">
-                <div class="spice-mock-side">
-                  <div class="spice-mock-nav-item active">CROSSHAIRS</div>
-                  <div class="spice-mock-nav-item">VISUALIZERS</div>
-                  <div class="spice-mock-nav-item">LIBRARY</div>
-                  <div class="spice-mock-nav-item">PROFILES</div>
-                  <div class="spice-mock-nav-item">SETTINGS</div>
-                </div>
-                <div class="spice-mock-content">
-                  <div class="spice-mock-preview">
-                    <svg viewBox="0 0 100 100" fill="none" stroke="#b4a5ff" stroke-width="1.8" stroke-linecap="round">
-                      <line x1="50" y1="20" x2="50" y2="40"/><line x1="50" y1="60" x2="50" y2="80"/>
-                      <line x1="20" y1="50" x2="40" y2="50"/><line x1="60" y1="50" x2="80" y2="50"/>
-                    </svg>
-                  </div>
-                  <div class="spice-mock-controls">
-                    <div class="spice-mock-row"><span>OPACITY</span><div class="spice-mock-bar"><span style="width:78%"></span></div></div>
-                    <div class="spice-mock-row"><span>SCALE</span><div class="spice-mock-bar"><span style="width:54%"></span></div></div>
-                    <div class="spice-mock-row"><span>GAP</span><div class="spice-mock-bar"><span style="width:32%"></span></div></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="pd-caption">The manager. The overlay itself is just the crosshair.</div>
-          </div>
-        </div>
+    <section class="pp-hero">
+      <div class="pp-copy">
+        <a class="pp-crumb" href="../projects/">projects</a>
+        <h1 class="pp-name keep-case" style="--fit:5">Spice</h1>
+        <p class="pp-line">an overlay for your games.</p>
+        <p class="pp-meta"><span class="pp-chip">alpha</span><span>v0.1.3</span><span>windows x64</span><span>115 mb</span></p>
+        <div class="pp-cta"><a class="pill" data-pill href="https://github.com/ritviksajeev/spice/releases/download/v0.1.3-alpha/Spice-v0.1.3-alpha-win-x64.zip">download</a><a class="pp-link" href="https://github.com/ritviksajeev/spice" rel="noopener" target="_blank">source ↗</a></div>
+        <p class="pp-note">alpha password: <code>alphatest1</code></p>
       </div>
+      <div class="pp-frame" aria-hidden="true"><span data-sticker="spice"></span></div>
     </section>
 
-    <!-- WHAT IT DOES -->
-    <section class="section panel" data-chapter="What it does">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(01)</span><span class="k-name">Capability</span><span class="k-line"></span><span class="k-meta">06 features</span></div>
-
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>Everything on <span class="accent">top of the game.</span></h2>
-          <div class="sec-aside reveal"><p>One transparent layer, always on top, on the monitor you actually play on. What goes on it is up to you.</p></div>
-        </div>
-
-        <div class="feat-grid">
-          <div class="feat glow reveal">
-            <div class="feat-num">01</div>
-            <h3>Crosshair overlay</h3>
-            <p>Six built-in presets (classic, dot, cross, circle, T, chevron) with full color, opacity, scale and outline control. Or upload your own PNG / GIF / WEBP. The image overrides the preset and renders at any scale, dead-center on the chosen display.</p>
-          </div>
-          <div class="feat glow reveal d1">
-            <div class="feat-num">02</div>
-            <h3>Custom image library</h3>
-            <p>Drop logos, animated GIFs, anything. Each image gets its own opacity, scale, X/Y, visibility and pin. Drag-resize handles in preview mode. Pin a position and it survives every restart.</p>
-          </div>
-          <div class="feat glow reveal d2">
-            <div class="feat-num">03</div>
-            <h3>Multi-monitor display picker</h3>
-            <p>Settings &rarr; LIVE OVERLAY lists every connected display with resolution, scale factor and a primary marker. Move the overlay to the monitor you game on with one click.</p>
-          </div>
-          <div class="feat glow reveal">
-            <div class="feat-num">04</div>
-            <h3>Profiles + persistence</h3>
-            <p>Save multiple loadouts (avatar, bio, full widget setup) and swap between them. Everything (accent color, display choice, widget positions) survives restart, stored locally in <code>%APPDATA%\spice\</code>.</p>
-          </div>
-          <div class="feat glow reveal d1">
-            <div class="feat-num">05</div>
-            <h3>Tray-resident, hotkeys</h3>
-            <p>Closing the manager hides it to the system tray and the overlay keeps running. Right-click the tray for show / toggle / quit. Global hotkey <code>Ctrl + Alt + Shift + Q</code> kills the overlay from anywhere if it ever misbehaves.</p>
-          </div>
-          <div class="feat glow reveal d2">
-            <div class="feat-num">06</div>
-            <h3>Auto-update on launch</h3>
-            <p>Pings <code>evzero.org/spice</code> 1.5 s after launch. New build available? Settings &rarr; ABOUT &rarr; UPDATES shows a card with release notes and a one-click download link. Settings persist across upgrades.</p>
-          </div>
-        </div>
-      </div>
+    <section class="pp-sec" id="what" aria-labelledby="h-what">
+      <h2 class="pp-h" id="h-what">what it does</h2>
+      <ol class="pp-rows">
+        <li><span class="pp-n">01</span><span class="pp-t">crosshairs</span><span class="pp-d">six presets, or your own image.</span></li>
+        <li><span class="pp-n">02</span><span class="pp-t">your stuff</span><span class="pp-d">logos and gifs, pinned where you want.</span></li>
+        <li><span class="pp-n">03</span><span class="pp-t">any monitor</span><span class="pp-d">sits on the screen you play on.</span></li>
+      </ol>
     </section>
 
-    <!-- ANTI-CHEAT -->
-    <section class="section panel" data-chapter="Anti-cheat">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(02)</span><span class="k-name">Safety</span><span class="k-line"></span><span class="k-meta">Off by default</span></div>
+    <footer class="pp-foot">
+      <nav aria-label="More"><a href="../projects/">all projects</a></nav>
+      <span>built from zero.</span>
+    </footer>
 
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>Anti-cheat <span class="accent">conscious.</span></h2>
-          <div class="sec-aside reveal">
-            <p>By default, Spice does <b>nothing</b> a strict anti-cheat would object to. The overlay is a transparent always-on-top window, the same OS surface as the Steam, Discord and OBS overlays.</p>
-          </div>
-        </div>
-
-        <div class="split-grid">
-          <div class="split-card glow reveal">
-            <span class="tag good">Spice does not</span>
-            <ul>
-              <li>Inject any code into game processes</li>
-              <li>Read or scan game memory</li>
-              <li>Send synthetic keystrokes or mouse events</li>
-              <li>Modify game files</li>
-              <li>Make network calls (except the version-check ping to evzero.org)</li>
-            </ul>
-          </div>
-          <div class="split-card glow reveal d1">
-            <span class="tag opt">Optional: game input mirror</span>
-            <p>For the WASD + mouse-button visualizers to react to in-game input, Spice needs a passive low-level OS hook (<code>SetWindowsHookEx WH_KEYBOARD_LL</code>), the same kind Discord and OBS use. <strong>Off by default.</strong></p>
-            <ul>
-              <li class="ok"><span class="mark">&check;</span>EAC, BattlEye, FACEIT, ESEA, VAC</li>
-              <li class="warn"><span class="mark">&#9888;</span>Vanguard (Valorant): leave it OFF before launching</li>
-            </ul>
-          </div>
-        </div>
+    <!-- Bottom right: the player -->
+    <div class="player" data-player aria-label="Music player">
+      <div class="pl-ctrl">
+        <button type="button" data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+        <button type="button" data-play aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
       </div>
-    </section>
-
-    <!-- INSTALL -->
-    <section class="section panel" data-chapter="Install">
-      <div class="wrap">
-        <div class="kicker"><span class="k-idx"><i class="dot"></i>(03)</span><span class="k-name">Install</span><span class="k-line"></span><span class="k-meta">Windows x64</span></div>
-
-        <div class="sec-head">
-          <h2 class="sec-title" data-split>Three steps, <span class="accent">no installer.</span></h2>
-          <div class="sec-aside reveal"><p>It&rsquo;s a portable ZIP. Nothing gets written to the registry and nothing needs admin.</p></div>
-        </div>
-
-        <div class="steps three">
-          <div class="step glow reveal">
-            <div class="step-num">01</div>
-            <h3>Download the ZIP</h3>
-            <p>~115 MB, Windows x64. Updates come from inside the app once it&rsquo;s running.</p>
-          </div>
-          <div class="step glow reveal d1">
-            <div class="step-num">02</div>
-            <h3>Extract anywhere</h3>
-            <p>Desktop, Program Files, Documents, wherever. No admin required, no install wizard, no registry writes.</p>
-          </div>
-          <div class="step glow reveal d2">
-            <div class="step-num">03</div>
-            <h3>Run <code>Spice.exe</code></h3>
-            <p>Log in with <code>alphatest1</code>, pick your monitor in Settings, hit GO LIVE.</p>
-          </div>
-        </div>
-
-        <div class="spec pd-spec reveal">
-          <div class="spec-row"><span class="k">OS</span><span class="v">Windows 10 / 11 (x64)</span></div>
-          <div class="spec-row"><span class="k">RAM</span><span class="v">~300 MB at idle (Electron baseline)</span></div>
-          <div class="spec-row"><span class="k">Disk</span><span class="v">~310 MB extracted</span></div>
-          <div class="spec-row"><span class="k">GPU</span><span class="v">Anything that can composite a transparent layer (any modern card)</span></div>
-          <div class="spec-row"><span class="k">Perms</span><span class="v">No admin. No code-signing yet &rarr; SmartScreen may warn on first run &middot; click &ldquo;More info &rarr; Run anyway&rdquo;.</span></div>
-        </div>
-
-        <div class="pd-bottom-cta reveal">
-          <a href="https://github.com/ritviksajeev/spice/releases/download/v0.1.3-alpha/Spice-v0.1.3-alpha-win-x64.zip" class="btn shine big" data-magnetic="0.15">
-            <span aria-hidden="true">&darr;</span>
-            <span class="btn-col">Download Spice v0.1.3-alpha<small>Windows x64 &middot; 115 MB &middot; Portable ZIP</small></span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer panel" data-chapter="Say hi">
-    <div class="footer-inner">
-      <div class="kicker"><span class="k-idx"><i class="dot"></i>(&infin;)</span><span class="k-name">Your move</span><span class="k-line"></span><span class="k-meta">evzero.org / spice</span></div>
-      <div class="footer-top">
-        <div class="footer-cta">
-          <h2 class="footer-title" data-split>Got an idea? <span class="accent">Say hi.</span></h2>
-          <p class="footer-sub reveal">Collabs, bug reports, job offers, cat pictures. I read all of it, and I reply faster than is probably healthy.</p>
-          <div class="reveal d1"><a class="footer-mail" href="mailto:r@evzero.org">r@evzero.org</a></div>
-          <div class="footer-actions reveal d2">
-            <a href="../about/" class="btn shine" data-transition data-magnetic>Start a conversation <span class="arrow">&rarr;</span></a>
-            <a href="../projects/" class="btn ghost" data-transition data-magnetic>All projects <span class="arrow">&rarr;</span></a>
-          </div>
-        </div>
-        <div class="footer-cols reveal d2">
-          <nav class="footer-col" aria-label="Site">
-            <h3>Site</h3>
-            <a href="../" data-transition>Home</a>
-            <a href="../projects/" data-transition>Work</a>
-            <a href="../about/" data-transition>About</a>
-          </nav>
-          <nav class="footer-col" aria-label="Projects">
-            <h3>Projects</h3>
-            <a href="../ais/" data-transition>AiS</a>
-            <a href="../spice/" data-transition>Spice</a>
-            <a href="../qres/" data-transition>Qres</a>
-            <a href="../clipped/" data-transition>clipped</a>
-            <a href="../almond/" data-transition>almond</a>
-            <a href="../watchparty/" data-transition>Watchparty</a>
-            <a href="../projects/#pixel-cat" data-transition>Pixel cat</a>
-          </nav>
-          <nav class="footer-col" aria-label="Elsewhere">
-            <h3>Elsewhere</h3>
-            <a href="https://youtube.com/@evzero" target="_blank" rel="noreferrer noopener">YouTube</a>
-            <a href="https://discord.gg/hrN8ye6nrF" target="_blank" rel="noreferrer noopener">Discord</a>
-            <a href="https://twitch.tv/evzero" target="_blank" rel="noreferrer noopener">Twitch</a>
-            <a href="https://github.com/ritviksajeev" target="_blank" rel="noreferrer noopener">GitHub</a>
-          </nav>
-        </div>
-      </div>
-      <div class="footer-bottom"><span>evzero.org / v3.1</span><span>Built from absolute zero</span><span>&copy; <span data-year>2026</span> evzero</span></div>
-      <div class="wordpill" aria-hidden="true">
-        <span class="wordpill-clip"><span class="wordpill-text" data-fit="rise"><span class="ev">EV</span><span class="zero">ZERO</span></span></span>
-        <span class="toss" data-sticker="cat" style="--x: 12%; --y: 22%; --r: -14deg"></span>
-        <span class="toss" data-sticker="ais" style="--x: 36%; --y: 84%; --r: 9deg; --bd: -2s"></span>
-        <span class="toss" data-sticker="home" style="--x: 61%; --y: 12%; --r: 12deg; --bd: -4s"></span>
-        <span class="toss" data-sticker="spice" style="--x: 88%; --y: 74%; --r: -8deg; --bd: -1s"></span>
-      </div>
+      <div class="pl-track"><span class="sr-only" aria-live="polite" data-sr></span><div class="pl-marquee" data-marquee aria-hidden="true"></div></div>
+      <div class="pl-time"><span data-now>0:00</span><span class="pl-total">/<span data-total>0:00</span></span></div>
     </div>
-  </footer>
-  </div>
-
-  <script src="../js/vendor/lenis.min.js?v=3.5"></script>
-  <script src="../js/site.js?v=3.7"></script>
-  <script src="../js/cat.js?v=3.5"></script>
+  </main>
+  <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
+  <script src="../js/v4.js?v=4.13"></script>
 </body>
 </html>

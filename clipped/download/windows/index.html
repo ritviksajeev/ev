@@ -1,21 +1,100 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Downloading clipped</title>
+  <meta charset="UTF-8"/>
   <meta name="robots" content="noindex"/>
-  <!-- The one place the Windows download link lives: every "Download" button on the site points here. -->
+  <!-- The one place the Windows download link lives: every download button on the site points here. -->
   <meta http-equiv="refresh" content="0; url=https://github.com/ritviksajeev/clipped/releases/latest/download/clipped-windows-x64-setup.exe"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0a0b"/>
+  <meta name="description" content="Downloading clipped for Windows."/>
+  <title>downloading clipped · EvZero</title>
   <link rel="canonical" href="https://evzero.org/clipped/"/>
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0a0a0c; color: #ecebe7; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 16px; }
-    a { color: #a78bfa; }
-  </style>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="EvZero"/>
+  <meta property="og:title" content="downloading clipped · EvZero"/>
+  <meta property="og:description" content="Downloading clipped for Windows."/>
+  <meta property="og:url" content="https://evzero.org/clipped/"/>
+  <meta property="og:image" content="https://evzero.org/assets/og-clipped.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:image" content="https://evzero.org/assets/og-clipped.png"/>
+  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+    try{t=localStorage.getItem('evz-theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    h.setAttribute('data-theme',t);
+    if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
+    try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
+    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
+  <link rel="icon" type="image/png" href="../../../assets/favicon.png"/>
+  <link rel="preload" href="../../../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../../css/v4.css?v=4.13"/>
 </head>
-<body>
-  <p>Your download of clipped for Windows is starting.<br/>If it doesn't, <a href="https://github.com/ritviksajeev/clipped/releases/latest/download/clipped-windows-x64-setup.exe">download it here</a>, or go <a href="/clipped/">back to clipped</a>.</p>
+<body data-page="product">
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-base"></div>
+    <canvas class="bg-silk"></canvas>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Loader: a blank screen that asks about sound on a fresh visit -->
+  <div class="boot" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="top">
+    <a class="name" href="../../../" aria-label="Ritvik, home">{ r }</a>
+
+    <div class="top-r">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Turn sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4h3.4L11.6 5.6v12.8L6.9 14.6H3.5z" fill="currentColor"/><g class="snd-on" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.7 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="snd-off" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
+    <button class="mode" type="button" data-mode aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" data-menu aria-label="Site">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-items">
+        <span class="menu-word" aria-hidden="true"><span>menu</span><span class="menu-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+        <span class="sr-only" data-menu-sr>Open menu</span>
+      </button>
+      <div class="menu-items" id="menu-items">
+        <ul>
+          <li><a href="../../../">Home</a></li>
+          <li><a href="../../../projects/" aria-current="true">Projects</a></li>
+          <li><a href="../../../about/">About me</a></li>
+        </ul>
+      </div>
+    </nav>
+    </div>
+  </header>
+
+  <main class="pp" data-pp>
+
+    <section class="lost">
+      <a class="pp-crumb" href="../../">clipped</a>
+      <h1 class="pp-name">enjoy.</h1>
+      <p class="pp-line">clipped for windows is downloading.</p>
+      <div class="pp-cta"><a class="pill" data-pill href="https://github.com/ritviksajeev/clipped/releases/latest/download/clipped-windows-x64-setup.exe">try again</a><a class="pp-link" href="../../">back to clipped</a></div>
+    </section>
+
+    <!-- Bottom right: the player -->
+    <div class="player" data-player aria-label="Music player">
+      <div class="pl-ctrl">
+        <button type="button" data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+        <button type="button" data-play aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
+      </div>
+      <div class="pl-track"><span class="sr-only" aria-live="polite" data-sr></span><div class="pl-marquee" data-marquee aria-hidden="true"></div></div>
+      <div class="pl-time"><span data-now>0:00</span><span class="pl-total">/<span data-total>0:00</span></span></div>
+    </div>
+  </main>
+  <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
+  <script src="../../../js/v4.js?v=4.13"></script>
   <script>location.replace('https://github.com/ritviksajeev/clipped/releases/latest/download/clipped-windows-x64-setup.exe');</script>
 </body>
 </html>
