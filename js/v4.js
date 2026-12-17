@@ -1367,6 +1367,7 @@ void main() {
   function initAbout() {
     $$('[data-copy]').forEach((row) => {
       const label = $('[data-copy-label]', row);
+      const base = label ? label.textContent : '';   // what it says when nothing has been copied
       let timer = 0;
       row.addEventListener('click', async () => {
         const text = row.getAttribute('data-copy');
@@ -1385,7 +1386,7 @@ void main() {
         label.textContent = ok ? 'copied' : text;
         row.classList.add('is-copied');
         clearTimeout(timer);
-        timer = setTimeout(() => { label.textContent = 'copy'; row.classList.remove('is-copied'); }, 1800);
+        timer = setTimeout(() => { label.textContent = base; row.classList.remove('is-copied'); }, 1800);
       });
     });
 
