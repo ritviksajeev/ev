@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0a0b"/>
+  <meta name="description" content="Ritvik, a cybersecurity student who just builds things for fun. And yes, looking for a job: the résumé is here."/>
+  <title>whoami · EvZero</title>
+  <link rel="canonical" href="https://evzero.org/about/"/>
+  <meta property="og:type" content="profile"/>
+  <meta property="og:site_name" content="EvZero"/>
+  <meta property="og:title" content="whoami · EvZero"/>
+  <meta property="og:description" content="Cybersecurity student who just builds things for fun."/>
+  <meta property="og:url" content="https://evzero.org/about/"/>
+  <meta property="og:image" content="https://evzero.org/assets/og.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:image" content="https://evzero.org/assets/og.png"/>
+  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+    try{t=localStorage.getItem('evz-theme')}catch(e){}
+    if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    h.setAttribute('data-theme',t);
+    if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
+    try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
+    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
+  <link rel="icon" type="image/png" href="../assets/favicon.png"/>
+  <link rel="preload" href="../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.8"/>
+</head>
+<body data-page="about">
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-base"></div>
+    <canvas class="bg-silk"></canvas>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="top">
+    <a class="name" href="../" aria-label="Ritvik, home">{ r }</a>
+
+    <div class="top-r">
+    <button class="mode" type="button" data-mode aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" data-menu aria-label="Site">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-items">
+        <span class="menu-word" aria-hidden="true"><span>menu</span><span class="menu-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span>
+        <span class="sr-only" data-menu-sr>Open menu</span>
+      </button>
+      <div class="menu-items" id="menu-items">
+        <ul>
+          <li><a href="../">Home</a></li>
+          <li><a href="../projects/">Projects</a></li>
+          <li><a href="./" aria-current="page">About me</a></li>
+        </ul>
+      </div>
+    </nav>
+    </div>
+  </header>
+
+  <main class="about">
+
+    <!-- $ whoami, and the answer (a face and a name) is under frosted glass; tap it and it clears like water -->
+    <section class="ab-hero">
+      <p class="ab-kicker"><span class="ab-prompt" aria-hidden="true">$</span> whoami<span class="ab-caret" aria-hidden="true"></span></p>
+      <div class="ab-namewrap" data-cz-wrap>
+        <div class="ab-who" data-ab-who>
+          <span class="ab-pfp"><img src="../assets/pfp.webp" alt="ritvik's picture: a cat in a propeller hat, tongue out, holding a lollipop" width="480" height="480" decoding="async"/></span>
+          <h1 class="ab-name" aria-label="ritvik" tabindex="-1">
+            <span aria-hidden="true" style="--i:0">r</span><span aria-hidden="true" style="--i:1">i</span><span aria-hidden="true" style="--i:2">t</span><span aria-hidden="true" style="--i:3">v</span><span aria-hidden="true" style="--i:4">i</span><span aria-hidden="true" style="--i:5">k</span>
+          </h1>
+        </div>
+        <button class="cz" type="button" data-cz aria-label="Tap the glass to reveal the name">
+          <span class="cz-glass" aria-hidden="true"></span>
+          <svg class="cz-rings" aria-hidden="true" data-cz-rings></svg>
+          <span class="ab-sticker" data-ab-sticker aria-hidden="true"><img src="../assets/evzero-mark.svg" alt="" width="1015" height="507"/></span>
+          <span class="cz-hint" aria-hidden="true">tap to reveal</span>
+        </button>
+      </div>
+      <!-- the water: rings that wobble the name as the glass clears -->
+      <svg class="ab-fx" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="ab-water" x="-10%" y="-25%" width="120%" height="150%" color-interpolation-filters="sRGB">
+          <feImage result="map" preserveAspectRatio="none"/>
+          <feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
+    </section>
+
+    <div class="rule ab-rule" aria-hidden="true"></div>
+
+    <div class="ab-body">
+      <div class="ab-bio">
+        <p class="ab-lede"><em>cybersecurity student</em> who just builds things for fun.</p>
+        <p class="ab-more">and yes, i&rsquo;m looking for a job.</p>
+        <button class="ab-cv" type="button" data-cv-open aria-haspopup="dialog">résumé</button>
+      </div>
+
+      <div class="ab-social" data-social>
+        <button class="ab-shead" type="button" aria-expanded="true" aria-controls="ab-links" data-social-toggle>
+          <span class="ab-stitle">socials</span>
+          <span class="ab-stack" aria-hidden="true" data-social-stack></span>
+          <span class="ab-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></span>
+        </button>
+        <div class="ab-drawer" id="ab-links" data-social-drawer>
+      <ul class="ab-links" aria-label="Find me">
+        <li><a class="ab-row" href="mailto:r@evzero.org">
+          <span class="ab-badge b-mail" aria-hidden="true"><svg viewBox="0 0 28 28" width="28" height="28"><defs><linearGradient id="g-mail" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#9b9ba1"/><stop offset="1" stop-color="#77777d"/></linearGradient></defs><rect width="28" height="28" rx="8" fill="url(#g-mail)"/><rect x="7" y="9" width="14" height="10" rx="2" fill="#fff"/><path d="M8 10.25l6 4.25 6-4.25" fill="none" stroke="#85858b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ab-k">email</span><span class="ab-v">r@evzero.org</span>
+          <span class="ab-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        </a></li>
+        <li><button class="ab-row" type="button" data-copy="evzero" aria-label="Copy Discord username evzero">
+          <span class="ab-badge b-discord" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></span><span class="ab-k">discord</span><span class="ab-v">@evzero</span>
+          <span class="ab-go"><span class="ab-copy" data-copy-label aria-live="polite">copy</span></span>
+        </button></li>
+        <li><a class="ab-row" href="https://github.com/ritviksajeev" target="_blank" rel="noopener">
+          <span class="ab-badge b-github" aria-hidden="true"><svg viewBox="0 0 16 16"><path fill="#fff" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><span class="ab-k">github</span><span class="ab-v">ritviksajeev</span>
+          <span class="ab-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        </a></li>
+        <li><a class="ab-row" href="https://www.linkedin.com/in/ritviksajeev" target="_blank" rel="noopener">
+          <span class="ab-badge b-linkedin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6.6" cy="6.7" r="1.75" fill="#fff"/><path fill="#fff" d="M5.1 9.6h3v9.3h-3zM10.2 9.6h2.9v1.3c.4-.8 1.4-1.5 2.9-1.5 3 0 3.6 2 3.6 4.6v5h-3v-4.4c0-1.1 0-2.4-1.5-2.4s-1.8 1.1-1.8 2.3v4.5h-3.1z"/></svg></span><span class="ab-k">linkedin</span><span class="ab-v">ritviksajeev</span>
+          <span class="ab-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        </a></li>
+        <li><a class="ab-row" href="https://youtube.com/@evzero" target="_blank" rel="noopener">
+          <span class="ab-badge b-youtube" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M9.6 7.6v8.8l7-4.4z"/></svg></span><span class="ab-k">youtube</span><span class="ab-v">@evzero</span>
+          <span class="ab-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+        </a></li>
+      </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="ab-foot" aria-hidden="true" data-metal>zzz</p>
+
+    <!-- Bottom right: the player -->
+    <div class="player" data-player aria-label="Music player">
+      <div class="pl-ctrl">
+        <button type="button" data-prev aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M11 6v12L3 12zM21 6v12l-8-6z"/></svg></button>
+        <button type="button" data-play aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" data-next aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
+      </div>
+      <div class="pl-track"><span class="sr-only" aria-live="polite" data-sr></span><div class="pl-marquee" data-marquee aria-hidden="true"></div></div>
+      <div class="pl-time"><span data-now>0:00</span><span class="pl-total">/<span data-total>0:00</span></span></div>
+    </div>
+  </main>
+
+  <!-- The résumé pop up. For now it is a placeholder. -->
+  <dialog class="cv" id="resume" aria-labelledby="cv-title" data-cv>
+    <article class="cv-panel cv-soon" tabindex="-1">
+      <button class="cv-close" type="button" data-cv-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <p class="cv-kicker">résumé</p>
+      <!-- the ? is drawn from Estrella's own "s", flipped and trimmed, since the font ships without a ? -->
+      <span class="cv-q" aria-hidden="true"><svg viewBox="-4 -296 268 332" focusable="false"><defs><clipPath id="q-cut" clipPathUnits="userSpaceOnUse"><polygon points="-100,600 400,600 400,150 210,150 141.6,85 120,85 120,95 -100,95"/></clipPath></defs><g fill="currentColor" transform="matrix(-1 0 0 -1 260 0)"><path clip-path="url(#q-cut)" d="M124.42585754394531 202.1370849609375C139.2338409423828 196.08145141601562 153.87115478515625 189.3704071044922 168.5903778076172 182.96658325195312C182.73614501953125 176.80853271484375 197.13450622558594 172.71910095214844 211.98345947265625 172.21389770507812C225.03688049316406 171.7701416015625 236.57469177246094 175.6957244873047 246.22821044921875 185.0352020263672C260.1691436767578 198.51190185546875 263.48712158203125 221.66261291503906 254.27735900878906 241.50900268554688C249.78512573242188 251.18983459472656 243.8182373046875 259.8602600097656 235.5096435546875 265.2809753417969C226.170166015625 271.37757873535156 216.54396057128906 277.4673614501953 206.52859497070312 281.2768859863281C164.55557250976562 297.22499084472656 124.64433288574219 292.51429748535156 86.8494873046875 273.04339599609375C78.95735168457031 268.98126220703125 71.468017578125 263.0485076904297 65.32362365722656 256.1736145019531C51.1915283203125 240.348388671875 47.4229736328125 220.22891235351562 53.8336181640625 197.0440673828125C58.70133972167969 179.4301300048828 67.19425964355469 163.94625854492188 78.74571228027344 150.9611053466797C87.51853942871094 141.10276794433594 97.37687683105469 132.49380493164062 106.96896362304688 123.6527099609375C117.134521484375 114.27909851074219 142.49038696289062 88.53408813476562 147.8360137939453 79.74078369140625C135.5950164794922 81.3929443359375 128.7133026123047 82.19171142578125 121.85206604003906 83.2772216796875C109.99339294433594 85.15467834472656 98.16201782226562 87.523681640625 86.29652404785156 89.13487243652344C69.35165405273438 91.42878723144531 52.86419677734375 89.96778869628906 36.99800109863281 84.2261962890625C26.368194580078125 80.37570190429688 17.042373657226562 74.19035339355469 10.11968994140625 64.37980651855469C-0.4350128173828125 49.414794921875 -3.3843231201171875 31.9647216796875 4.384918212890625 12.944427490234375C11.846939086914062 -5.3249053955078125 25.507980346679688 -14.521011352539062 42.05686950683594 -15.497283935546875C50.92527770996094 -16.016143798828125 59.889251708984375 -13.838287353515625 68.47775268554688 -11.5989990234375C74.4036865234375 -10.056076049804688 79.90632629394531 -6.628875732421875 85.34751892089844 -3.515716552734375C118.76618957519531 15.627487182617188 155.13417053222656 22.372650146484375 193.2908477783203 21.826492309570312C198.83445739746094 21.74456787109375 204.58970642089844 21.457839965820312 209.7987823486328 22.912002563476562C223.34375 26.694229125976562 228.41629028320312 42.26002502441406 220.82455444335938 56.74031066894531C217.9093780517578 62.30439758300781 213.73118591308594 67.23356628417969 209.6007843017578 71.82820129394531C184.57945251464844 99.67594909667969 159.32598876953125 127.25062561035156 134.33197021484375 155.1325225830078C127.04745483398438 163.25677490234375 120.09063720703125 171.81796264648438 113.46153259277344 180.64540100097656C108.87371826171875 186.7556610107422 102.15585327148438 193.74661254882812 107.01673889160156 201.87086486816406C111.14714050292969 208.78672790527344 118.58184814453125 204.526611328125 124.42584228515625 202.1371307373047Z"/><circle cx="157.4" cy="100" r="19.4"/><ellipse cx="174" cy="0" rx="31" ry="28" transform="rotate(20 174 0)"/></g></svg></span>
+      <h2 class="cv-soon-t" id="cv-title">coming soon</h2>
+    </article>
+  </dialog>
+  <noscript><style>html.is-booting .top,html.is-booting .about *{opacity:1!important;transform:none!important;translate:none!important}.cz,.ab-sticker,.ab-chev{display:none}.ab-name span,.ab-pfp{filter:none!important;opacity:1!important}</style></noscript>
+  <script src="../js/v4.js?v=4.8"></script>
+</body>
+</html>

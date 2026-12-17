@@ -1,6 +1,6 @@
 # evzero.org
 
-Personal site and project hub of Ritvik (evzero), v3.1.
+Personal site and project hub of Ritvik (evzero). Home and About are v4; the other pages are still v3.1 until they are redone.
 
 Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 
@@ -9,14 +9,14 @@ Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 | URL                  | Source                  |
 |----------------------|-------------------------|
 | `evzero.org`         | `index.html`            |
+| `/about`             | `about/index.html`      |
 | `/projects`          | `projects/index.html`   |
-| `/contact`           | `contact/index.html`    |
+| `/contact`, `/resume` | forward to `/about`    |
 | `/watchparty`        | `watchparty/index.html` |
 | `/valorant`          | `valorant/index.html`   |
 | `/spice`             | `spice/index.html`      |
 | `/ais`               | `ais/index.html`        |
 | `/qres`              | `qres/index.html`       |
-| `/resume`            | `resume/index.html`     |
 | `/almond`            | `almond/index.html`     |
 | `/sketch`            | `sketch/` (built, see below) |
 | anything else        | `404.html`              |
@@ -25,22 +25,23 @@ Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 
 ```
 website-evzero/
-├── index.html              ← home: wordmark pill + cube, profile, headliners, slab shelf
+├── index.html              ← home (v4): sticker logo, quote, release card, player, socials
+├── about/index.html        ← about (v4): picture and name under glass, bio, socials
 ├── projects/index.html     ← sticker picker + index rows + case file
-├── contact/index.html      ← discord + email
 ├── watchparty/index.html   ← room, player, extension
 ├── valorant/index.html     ← tracker (marked outdated)
 ├── ais/ spice/ qres/       ← product pages (share css/product.css)
-├── resume/index.html       ← one-page CV, "Save as PDF" prints just the sheet
+├── contact/ resume/        ← tiny pages that forward to /about
 ├── 404.html
 ├── css/
 │   ├── site.css            ← tokens, curtain + welcome, top bar, sticker menu, chapter dock,
 │   │                         panels, reveals, buttons, glow cards, footer, cat, cursor
-│   ├── home.css  projects.css  contact.css  watchparty.css  valorant.css
+│   ├── v4.css              ← v4 (home, about): tokens, silk, glass menu, deck, player, about
+│   ├── projects.css  watchparty.css  valorant.css
 │   ├── product.css         ← /ais, /spice, /qres + their app mock-ups
-│   ├── resume.css          ← résumé sheet + its print layout
 │   └── common.css          ← frozen v2 sheet, only the sealed page still links it
 ├── js/
+│   ├── v4.js               ← v4: theme, silk shader, liquid metal, menu, deck, player, glass reveal
 │   ├── site.js             ← curtain, smooth scroll, cursor, menu, command palette, dock,
 │   │                         stickers, warp field, panels, scroll motion, sound, build log
 │   ├── cat.js              ← pixel cat state machine

@@ -323,13 +323,6 @@
             <path d="M44 104Q62 88 80 104T116 104T152 104" fill="none" stroke="${DEEP}" stroke-width="8"/>
             <path d="M44 134Q62 118 80 134T116 134T152 134" fill="none" stroke="${P1}" stroke-width="8"/>`,
     },
-    resume: {   // a page with a name on it
-      cut: '<path d="M52 22H126L158 54V170Q158 180 148 180H52Q42 180 42 170V32Q42 22 52 22Z"/>',
-      art: `<path d="M52 22H126L158 54V170Q158 180 148 180H52Q42 180 42 170V32Q42 22 52 22Z" fill="${WHITE}"/>
-            <path d="M126 22V54H158" fill="${LAV}"/>
-            <circle cx="76" cy="74" r="13" fill="${P1}"/>
-            <path d="M64 112H136M64 134H136M64 156H108" fill="none" stroke="${DEEP}" stroke-width="8"/>`,
-    },
     cpu: {   // a chip with a bar chart on the die (scheduling)
       cut: '<rect x="40" y="40" width="120" height="120" rx="20"/><path d="M70 24V40M100 24V40M130 24V40M70 160V176M100 160V176M130 160V176M24 70H40M24 100H40M24 130H40M160 70H176M160 100H176M160 130H176"/>',
       art: `<path d="M70 26V40M100 26V40M130 26V40M70 160V174M100 160V174M130 160V174M26 70H40M26 100H40M26 130H40M160 70H174M160 100H174M160 130H174" fill="none"/>
@@ -373,8 +366,7 @@
   const MENU_PAGES = [
     { key: 'home',    label: 'Home',    note: 'start',      href: '',          r: -7 },
     { key: 'work',    label: 'Work',    note: '11 on shelf', href: 'projects/', r: 5 },
-    { key: 'contact', label: 'Say hi',  note: 'reach me',   href: 'contact/',  r: -4 },
-    { key: 'resume',  label: 'R\u00e9sum\u00e9',  note: 'one page',   href: 'resume/',   r: 6 },
+    { key: 'contact', label: 'About me', note: 'whoami',    href: 'about/',    r: -4 },
   ];
   const MENU_PROJECTS = [
     { key: 'ais',        label: 'AiS',            href: 'ais/',        r: -6 },
@@ -1375,8 +1367,7 @@
     const ITEMS = [
       { group: 'Pages', label: 'Home', hint: 'start here', stk: 'home', key: 'home', run: go('') },
       { group: 'Pages', label: 'Work', hint: 'all eleven projects', stk: 'work', key: 'work', run: go('projects/') },
-      { group: 'Pages', label: 'Say hi', hint: 'contact', stk: 'contact', key: 'contact', words: 'email discord message', run: go('contact/') },
-      { group: 'Pages', label: 'Résumé', hint: 'one page, printable', stk: 'resume', key: 'resume', words: 'resume cv hire internship', run: go('resume/') },
+      { group: 'Pages', label: 'About me', hint: 'whoami, and how to reach me', stk: 'contact', key: 'contact', words: 'about contact email discord message resume cv hire', run: go('about/') },
       { group: 'Projects', label: 'AiS', hint: 'anti-cheat for AI agents', stk: 'ais', key: 'ais', words: 'sandbox security agent', run: go('ais/') },
       { group: 'Projects', label: 'Spice', hint: 'overlay for gamers', stk: 'spice', key: 'spice', words: 'crosshair overlay', run: go('spice/') },
       { group: 'Projects', label: 'Qres', hint: 'one key, new resolution', stk: 'qres', key: 'qres', words: 'stretched resolution hotkey', run: go('qres/') },

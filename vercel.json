@@ -9,7 +9,7 @@
     },
     {
       "source": "/contact",
-      "destination": "/contact/",
+      "destination": "/about/",
       "permanent": true
     },
     {
@@ -79,7 +79,7 @@
     },
     {
       "source": "/resume",
-      "destination": "/resume/",
+      "destination": "/about/",
       "permanent": true
     }
   ]
