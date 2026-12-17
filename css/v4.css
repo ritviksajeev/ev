@@ -623,7 +623,7 @@ html.js.is-booting .mark-art img { opacity: 0; }   /* the inline drawing takes i
 .else.is-open .else-list li:nth-last-child(3) { transition-delay: 0.08s; }
 .else.is-open .else-list li:nth-last-child(4) { transition-delay: 0.12s; }
 .else.is-open .else-list li:nth-last-child(5) { transition-delay: 0.16s; }
-.else-list a, .else-list button { font-size: 26px; line-height: inherit; text-align: left; color: var(--faint); transition: color 0.3s ease; }
+.else-list a, .else-list button { display: block; padding: 0; font-size: 26px; line-height: 1.1; text-align: left; color: var(--faint); transition: color 0.3s ease; }   /* links and the copy button: one identical row each */
 .else-list a:hover, .else-list button:hover, .else-list button.is-copied { color: var(--accent); }
 
 /* words in liquid metal (js/v4.js: initMetalText); the text itself goes
