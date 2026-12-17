@@ -1261,6 +1261,70 @@ void main() {
     load();
     // moving between pages with the music on: carry on where it was
     if (want && Sound.on && html.classList.contains('is-return')) start();
+    initFold(box);
+  }
+
+  // The player shows itself in full when you arrive, then folds into a small
+  // tab at the edge of the screen; the tab opens it again. Whether it is open
+  // is remembered for the visit, so pages after the first stay as you left it.
+  function initFold(box) {
+    const KEY = 'evz-pl';
+    const body = document.createElement('div');
+    body.className = 'pl-body';
+    body.id = 'pl-body';
+    body.append(...box.childNodes);
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'pl-tab';
+    tab.setAttribute('aria-controls', 'pl-body');
+    tab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
+    box.append(tab, body);
+
+    const remember = (v) => { try { sessionStorage.setItem(KEY, v); } catch (e) { /* private mode */ } };
+    let saved = null;
+    try { saved = sessionStorage.getItem(KEY); } catch (e) { /* private mode */ }
+
+    function fold(shut, quiet) {
+      if (quiet) box.classList.add('pl-quiet');
+      box.classList.toggle('is-shut', shut);
+      tab.setAttribute('aria-expanded', String(!shut));
+      tab.setAttribute('aria-label', shut ? 'Show the music player' : 'Tuck the music player away');
+      if (quiet) { void box.offsetWidth; box.classList.remove('pl-quiet'); }
+    }
+    let auto = 0, over = false;
+    function toggle() {
+      clearTimeout(auto);
+      box.classList.add('pl-live');
+      const shut = !box.classList.contains('is-shut');
+      fold(shut);
+      remember(shut ? 'shut' : 'open');
+    }
+    tab.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+    // folded, the whole tab is the button
+    box.addEventListener('click', () => { if (box.classList.contains('is-shut')) toggle(); });
+    box.addEventListener('pointerenter', () => { over = true; });
+    box.addEventListener('pointerleave', () => { over = false; });
+
+    // the first look is over: fold away, unless someone is using it right now
+    function tuck() {
+      if (over || box.contains(document.activeElement)) { auto = setTimeout(tuck, 1800); return; }
+      box.classList.add('pl-live');
+      fold(true);
+      remember('shut');
+    }
+    fold(saved === 'shut', true);
+    const ready = () => {
+      // the player's own fade in has finished by now; from here it can fold smoothly
+      setTimeout(() => box.classList.add('pl-live'), 2200);
+      if (!saved) auto = setTimeout(tuck, 4800);
+    };
+    if (!html.classList.contains('is-booting')) ready();
+    else {
+      const mo = new MutationObserver(() => {
+        if (!html.classList.contains('is-booting')) { mo.disconnect(); ready(); }
+      });
+      mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+    }
   }
 
   // --------------------------------------------

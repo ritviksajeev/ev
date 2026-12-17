@@ -11,8 +11,9 @@ Pure HTML / CSS / vanilla JS: drop it anywhere that serves static files.
 | `evzero.org`         | `index.html`            |
 | `/about`             | `about/index.html`      |
 | `/projects`          | `projects/index.html`   |
-| `/almond` `/clipped` `/securelabs` `/spice` `/qres` `/watchparty` | `<name>/index.html` |
-| `/sketch` `/valorant` | discontinued projects: a short page with samples |
+| `/almond` `/clipped` `/securelabs` `/spice` `/qres` `/watchparty` `/valorant` | `<name>/index.html` |
+| `/valorant/track` | the Valorant tracker itself (`?riot=name%23tag` opens a player) |
+| `/sketch`            | discontinued: a short page with samples |
 | `/clipped/buy` `/free` `/privacy` `/terms` `/refunds` | `clipped/<page>/index.html` |
 | `/clipped/download/windows` | starts the installer download |
 | `/ais`               | forwards to `/securelabs` (AiS was renamed; its repo README links here) |
@@ -25,8 +26,9 @@ website-evzero/
 ├── index.html              ← home (v4): sticker logo, quote, release card, player, socials
 ├── about/index.html        ← about (v4): picture and name under glass, bio, socials
 ├── projects/index.html     ← projects (v4): the big word, then a spiral of cards (or a list)
-├── almond/ clipped/ securelabs/ spice/ qres/ watchparty/  ← project pages (v4)
-├── sketch/ valorant/       ← discontinued projects (v4), samples in assets/projects/
+├── almond/ clipped/ securelabs/ spice/ qres/ watchparty/ valorant/  ← project pages (v4)
+├── valorant/track/         ← the tracker: a big search, then rank, peak and the last ten games
+├── sketch/                 ← discontinued (v4), samples in assets/projects/
 ├── clipped/buy free privacy terms refunds download/windows/  ← clipped's own pages (v4)
 ├── ais/                    ← forwards to /securelabs
 ├── 404.html                ← v4, root paths because it is served at any depth
@@ -38,6 +40,7 @@ website-evzero/
 │   ├── v4.js               ← every public page: theme, silk shader, liquid metal, menu, deck,
 │   │                         sound gate and click sounds, player, glass reveal, projects spiral
 │   ├── watchparty.js  player-web.js  ← the Watchparty room
+│   ├── tracker.js          ← the Valorant tracker (valorant/track)
 │   ├── clipped-free.js     ← the free day ads and key (clipped/free)
 │   ├── clipped-buy.js      ← Pro checkout with Razorpay, not wired up until Pro is on sale
 │   └── common.js           ← frozen v2 script, only the sealed page still links it
@@ -63,6 +66,11 @@ name, one line, one button and three short rows, on `css/v4.css` and
 `js/v4.js` like the rest of the site. They are written by hand; keep them short.
 The pill button is `class="pill" data-pill` (js/v4.js gives it the chrome ring)
 and the mark in the frame comes from `LOGOS` in js/v4.js.
+
+`server/` runs on Railway (`ev-production.up.railway.app`) and serves two things:
+Watchparty's rooms and the tracker's lookups, which it passes to Henrik's API with
+`HENRIK_API_KEY` set on Railway so the key never reaches the browser. If either
+stops working, check that the Railway service is up first.
 
 `/watchparty` is the app itself: `js/watchparty.js` and `js/player-web.js` run the
 room, so keep their element ids when editing the page.
@@ -97,6 +105,9 @@ stop working once it's removed; share `evzero.org/almond/` rather than the zip.
   Project pages scroll inside `.pp` (so the top can fade under the bar).
 - Music: the player's songs are in `assets/music/` (128 kbps, evened out to
   the same loudness), listed in `TRACKS` in `js/v4.js`.
+- The player shows in full on the first page of a visit, then folds into a
+  small `<` tab (`initFold` in `js/v4.js`; it builds the tab, so the pages'
+  player markup is unchanged). Open or folded is remembered for the visit.
 - Preview locally with `python tools/serve.py` (port 8765). It sends
   no-cache headers so a normal reload always shows your latest edit, and
   serves `404.html` for missing pages like GitHub Pages does.

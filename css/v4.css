@@ -736,19 +736,63 @@ html.js.is-booting .mark-art img { opacity: 0; }   /* the inline drawing takes i
    Player (Primal)
    -------------------------------------------- */
 .player {
+  --pl-w: min(360px, 30vw);
   position: absolute;
   right: var(--pad);
   bottom: var(--pad);
-  width: min(360px, 30vw);
+  width: var(--pl-w);
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 9px 14px 9px 10px;
+  gap: 6px;
+  padding: 9px 14px 9px 8px;
+  overflow: hidden;
   border: 1px dashed var(--dash);
   background: var(--panel);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
+/* the controls keep their full width while the box folds over them (js/v4.js: initFold) */
+.pl-body {
+  flex: none;
+  width: calc(var(--pl-w) - 56px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 0.45s ease 0.18s, translate 0.75s var(--ease), visibility 0s;
+}
+.pl-tab {
+  flex: none;
+  width: 26px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--dim);
+  transition: color 0.3s ease, background 0.2s ease;
+}
+.pl-tab:hover { color: var(--text-c); background: rgba(var(--fg), 0.07); }
+.pl-tab svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  rotate: 180deg;   /* open, it points the way it folds */
+  transition: rotate 0.75s var(--ease);
+}
+.player.is-shut { width: 48px; padding-right: 10px; padding-left: 10px; cursor: pointer; }
+.player.is-shut .pl-tab svg { rotate: 0deg; }
+.player.is-shut .pl-body { opacity: 0; visibility: hidden; translate: 14px 0; transition: opacity 0.22s ease, translate 0.75s var(--ease), visibility 0s linear 0.75s; }
+.player.is-shut .pl-marquee { animation-play-state: paused; }
+.player.is-shut.is-playing .pl-tab { color: var(--accent); }
+/* after the page has come in, the box itself animates as it folds */
+html body .player.pl-live {
+  transition: width 0.75s var(--ease), padding 0.75s var(--ease), opacity 0.6s ease, translate 0.8s var(--ease);
+  transition-delay: 0s;
+}
+.player.pl-quiet, .player.pl-quiet * { transition: none !important; }
 .pl-ctrl { display: flex; gap: 2px; flex: none; }
 .pl-ctrl button {
   width: 28px;
@@ -845,9 +889,7 @@ html.js.is-booting .rule { transform: scaleX(0); }
   .feed-thumb { width: 84px; height: 84px; }
   .feed-dots { position: static; margin: 6px 0 0 90px; }
   .player {
-    left: var(--pad);
-    right: var(--pad);
-    width: auto;
+    --pl-w: calc(100vw - 2 * var(--pad));
     bottom: calc(var(--pad) + 40px + env(safe-area-inset-bottom));
   }
   .else { bottom: calc(var(--pad) - 4px + env(safe-area-inset-bottom)); }
@@ -1709,7 +1751,7 @@ body[data-page="product"] { overflow: hidden; }
 .pp-crumb:hover { color: var(--text-c); }
 .pp-name { font-family: var(--display); font-weight: 400; font-size: clamp(76px, 10vw, 156px); line-height: 0.82; }
 .pp-line { font-size: clamp(30px, 2.6vw, 38px); line-height: 0.95; color: var(--dim); }
-.pp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 23px; color: var(--dim); }
+.pp-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 23px; color: var(--dim); }
 .pp-chip { padding: 5px 11px 1px; border-radius: 999px; font-size: 20px; line-height: 1; background: var(--chip-bg); color: var(--chip-fg); text-shadow: none; }
 .pp-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 12px; }
 .pp-link { font-size: 27px; color: var(--dim); transition: color 0.3s ease; }
@@ -2029,3 +2071,77 @@ html.has-sb ::-webkit-scrollbar { width: 0; height: 0; }
 .sb:hover .sb-thumb, .sb.is-drag .sb-thumb { width: 7px; right: 2px; }
 .sb.is-drag .sb-thumb { cursor: grabbing; background: rgba(var(--fg), 0.75); }
 @media (hover: none) { .sb { display: none; } }
+
+/* valorant tracker (valorant/track/, js/tracker.js): a big search that
+   tucks itself up once a player is found, then the card it fills in */
+.vt-head {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  min-height: calc(100svh - 2 * var(--pad) - 340px);
+  transition: min-height 0.8s var(--ease);
+}
+.vt-title { font-size: clamp(64px, 9vw, 140px); transition: font-size 0.8s var(--ease); }
+.vt-search { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; width: min(100%, 760px); margin-top: 10px; }
+.vt-search .pp-input { flex: 1 1 240px; width: auto; font-size: 30px; padding: 14px 18px 10px; }
+.pp.is-found .vt-head { min-height: 0; }
+.pp.is-found .vt-title { font-size: clamp(44px, 5vw, 72px); }
+.vt-head > * { transition: opacity 0.9s ease, translate 1.1s var(--ease); }
+html.js.is-booting .vt-head > * { opacity: 0; translate: 0 20px; }
+.vt-status { font-size: 24px; color: var(--dim); min-height: 1em; }
+.vt-status.is-err { color: var(--text-c); }
+.vt { display: grid; gap: clamp(22px, 3vw, 34px); padding: clamp(12px, 2vw, 22px) 0 10px; }
+.vt.is-in { animation: vt-in 0.7s var(--ease) both; }
+@keyframes vt-in { from { opacity: 0; translate: 0 14px; } }
+.vt-who { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.vt-who > div { min-width: 0; }
+.vt-card { flex: none; width: 76px; height: 76px; object-fit: cover; padding: 5px; border: 1px dashed var(--dash); background: var(--panel); }
+.vt-name { font-family: var(--display); font-size: clamp(40px, 5vw, 60px); line-height: 0.9; overflow-wrap: anywhere; }
+.vt-tag { margin-left: 6px; font-family: var(--text); font-size: 0.55em; color: var(--faint); }
+.vt-sub { font-size: 24px; color: var(--dim); }
+.vt-ranks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.vt-rank { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 14px 16px; border: 1px dashed var(--dash); background: var(--panel); }
+.vt-rank img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.vt-k { font-size: 22px; color: var(--faint); }
+.vt-v { font-size: 36px; line-height: 0.9; }
+.vt-s { font-size: 23px; color: var(--dim); }
+.vt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 6px 0 4px; border-bottom: 1px solid var(--line); }
+.vt-stats > div { display: flex; flex-direction: column-reverse; gap: 2px; padding: 10px 0 12px; }
+.vt-stats > div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.vt-stats dt { font-size: 22px; color: var(--dim); }
+.vt-stats dd { font-family: var(--display); font-size: clamp(38px, 4.4vw, 56px); line-height: 0.95; }
+.vt-games { list-style: none; }
+.vt-g {
+  display: grid;
+  grid-template-columns: 50px 40px minmax(0, 1fr) 80px 128px 52px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 27px;
+  line-height: 0.95;
+}
+.vt-res { font-size: 23px; color: var(--faint); }
+.vt-g.is-w .vt-res { color: var(--accent); }
+.vt-g.is-l .vt-res { color: var(--dim); }
+.vt-agent { width: 40px; height: 40px; object-fit: cover; border-radius: 9px; background: var(--panel); }
+.vt-map { min-width: 0; overflow-wrap: anywhere; }
+.vt-map small { display: block; margin-top: 2px; font-size: 21px; color: var(--faint); }
+.vt-score, .vt-kda, .vt-rr { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vt-kda, .vt-rr { color: var(--dim); }
+.vt-rr.is-up { color: var(--accent); }
+.vt-empty { padding: 14px 0 10px; font-size: 24px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.vt-fine { padding-top: 18px; font-size: 21px; color: var(--faint); }
+@media (max-width: 720px) {
+  .vt-ranks { grid-template-columns: 1fr; }
+  .vt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vt-stats > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .vt-stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .vt-g { grid-template-columns: 40px 34px minmax(0, 1fr) 104px 42px; gap: 10px; font-size: 25px; }
+  .vt-agent { width: 34px; height: 34px; border-radius: 8px; }
+  .vt-score { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .player.pl-live, .pl-body, .player.is-shut .pl-body, .pl-tab svg { transition: none; }
+}
