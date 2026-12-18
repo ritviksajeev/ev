@@ -52,7 +52,7 @@ website-evzero/
 │   ├── favicon.png         ← the tab icon every page links to
 │   ├── og*.png             ← link-preview images (1200×630) for Discord, LinkedIn, X
 │   ├── fonts/              ← Mofugu (titles) and Estrella (the name on About, letters r i t v k only)
-│   └── projects/           ← sample pictures for the discontinued projects
+│   └── projects/           ← screens of the projects (the tracker, Sketch Fighter's samples)
 ├── api/                    ← clipped licence server: handlers (api/clipped) + shared code (api/_lib)
 ├── workers/clipped-api/    ← runs that server on Cloudflare Workers (see its README)
 ├── clipped/api.json        ← where the clipped app and pages find the licence server
@@ -67,6 +67,18 @@ name, one line, one button and three short rows, on `css/v4.css` and
 `js/v4.js` like the rest of the site. They are written by hand; keep them short.
 The pill button is `class="pill" data-pill` (js/v4.js gives it the chrome ring)
 and the mark in the frame comes from `LOGOS` in js/v4.js.
+
+Each page is two parts: the main screen (`.pp-lead` holding `.pp-hero`) and
+the rest (`.pp-more`: the rows and the footer). Scrolling holds the main
+screen still while a soft hill of the page colour rises from the bottom over
+it, and the rows come up on the hill (`initTide` in js/v4.js; after a 21st.dev
+"scroll gradient reveal"). The hill's shape is two masks js draws per screen
+size; its grain matches the silk's. A page without `is-tide` on `<main>`
+scrolls plainly.
+
+A frame can show a few screens taking turns instead of a mark: give it
+`pp-gal data-gal` and one `figure.pp-gal-i` per picture, main one first
+(see valorant/). The pictures live in `assets/projects/`.
 
 `server/` runs on Railway (`ev-production.up.railway.app`) and serves two things:
 Watchparty's rooms and the tracker's lookups, which it passes to Henrik's API with
@@ -133,7 +145,11 @@ stop working once it's removed; share `evzero.org/almond/` rather than the zip.
   `404.html` for missing pages like GitHub Pages does, and answers Range
   requests (the radio starts songs in the middle).
 - Link previews: every page carries Open Graph / Twitter tags pointing at
-  `assets/og.png` (almond, clipped, Spice and Qres have their own).
+  `assets/og.png` (almond, clipped, Spice and Qres have their own). They are
+  rendered from `.private/og-v4/og.html` (git-ignored; open it through
+  `tools/serve.py` and screenshot at 1200×630 with headless Chrome). The links
+  carry `?v=`: bump it when the pictures change, or Discord and friends keep
+  showing the old ones.
 - CSS/JS links carry a `?v=` cache-buster. After editing a stylesheet or
   script, bump the number on every link to that file so visitors don't get a
   stale cached copy next to new HTML. Keep `v4.js?v=` the same on every page:

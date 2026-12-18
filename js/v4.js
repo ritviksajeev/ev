@@ -16,6 +16,8 @@
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const silkCover = { on: false };   // a project page's hill covers all of the silk: it can rest
+  let jump = null;                   // a project page's own way to land on a # target
   const SCRIPT_SRC = (document.currentScript || document.querySelector('script[src*="v4.js"]') || { src: location.href }).src;
 
   // Pages swap in place (see initNav) instead of loading a new document,
@@ -435,6 +437,7 @@ void main() {
     const loop = (t) => {
       raf = requestAnimationFrame(loop);
       if (t - last < 33) return;
+      if (silkCover.on) { last = t; return; }
       const gap = last ? Math.min(t - last, 250) : 33;
       last = t;
       draw(t);
@@ -1176,6 +1179,216 @@ void main() {
     on(window, 'resize', paint);
     paint();
     rail.classList.remove('is-busy');
+  }
+
+  // --------------------------------------------
+  // A few screens of a project in its frame,
+  // taking turns like the home page's "what's
+  // new" card: the first is the main one
+  // --------------------------------------------
+  function initGallery() {
+    $$('[data-gal]').forEach((gal) => {
+      const items = $$('.pp-gal-i', gal);
+      const dots = $('.pp-gal-dots', gal);
+      if (!items.length) return;
+      if (items.length < 2 || !dots) { items[0].classList.add('is-on'); return; }
+      let cur = -1, timer = 0, paused = false;
+      onLeave(() => clearTimeout(timer));
+      dots.innerHTML = items.map((it, i) =>
+        `<button type="button" role="tab" aria-label="screen ${i + 1} of ${items.length}" aria-selected="false" data-i="${i}"></button>`).join('');
+      const dotEls = $$('button', dots);
+      function show(i) {
+        i = (i + items.length) % items.length;
+        if (i === cur) return;
+        const was = items[cur];
+        items.forEach((it, k) => {
+          it.classList.toggle('is-on', k === i);
+          it.setAttribute('aria-hidden', String(k !== i));
+        });
+        // the one leaving lifts away, then quietly resets below for its next turn
+        if (was) {
+          was.classList.add('is-out');
+          setTimeout(() => { if (!was.classList.contains('is-on')) was.classList.remove('is-out'); }, 1100);
+        }
+        items[i].classList.remove('is-out');
+        dotEls.forEach((d, k) => d.setAttribute('aria-selected', String(k === i)));
+        cur = i;
+      }
+      function schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (!paused && !document.hidden) show(cur + 1); schedule(); }, 5200);
+      }
+      dots.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        show(+b.dataset.i);
+        schedule();
+      });
+      gal.addEventListener('pointerenter', () => { paused = true; });
+      gal.addEventListener('pointerleave', () => { paused = false; });
+      gal.addEventListener('focusin', () => { paused = true; });
+      gal.addEventListener('focusout', () => { paused = false; });
+      show(0);
+      schedule();
+    });
+  }
+
+  // --------------------------------------------
+  // A project page, scrolled (after the 21st.dev
+  // "scroll gradient reveal" the user picked):
+  // the main screen holds still while a soft
+  // hill of the page colour rises from the
+  // bottom and covers it, a rim of light running
+  // ahead, and the rows come up riding on it
+  // --------------------------------------------
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  // the two masks, drawn once per size: the hill's body, and the softer rim
+  // just ahead of it. Across, a bell; down, clear above its edge, solid below
+  function tideMasks(w, h, hill) {
+    const cw = 200, ch = Math.max(2, Math.round((cw * h) / w));
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const g = c.getContext('2d');
+    return [[0, 0.12], [-0.14, 0.24]].map(([shift, soft]) => {
+      const img = g.createImageData(cw, ch);
+      const d = img.data;
+      for (let i = 0; i < cw; i++) {
+        const bell = Math.exp(-Math.pow(((i + 0.5) / cw - 0.5) / 0.3, 2));
+        const edge = 0.38 + (1 - bell) * 0.53 + shift;   // where the edge crosses this column, in hill heights (the rim needs headroom above)
+        for (let j = 0; j < ch; j++) {
+          const v = (((j + 0.5) / ch) * h) / hill;
+          d[(j * cw + i) * 4 + 3] = Math.round(smooth(edge - soft, edge + soft, v) * 255);
+        }
+      }
+      g.putImageData(img, 0, 0);
+      return `url(${c.toDataURL()})`;
+    });
+  }
+  // the page colour with the silk's film grain in it, so the hill reads as
+  // the same stuff as the background, just calmer
+  function tideGrain(el) {
+    const silk = $('.bg-silk');
+    const cell = silk && silk.width ? silk.clientWidth / silk.width : 1;
+    const rgb = getComputedStyle(html).getPropertyValue('--bg-rgb').split(',').map((v) => parseFloat(v) || 0);
+    const amp = 0.06 * 255;
+    const N = 128;
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const g = c.getContext('2d');
+    const img = g.createImageData(N, N);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const k = (Math.random() - 0.5) * 2 * amp;
+      d[i] = rgb[0] + k;
+      d[i + 1] = rgb[1] + k;
+      d[i + 2] = rgb[2] + k;
+      d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    el.style.setProperty('--tide-grain', `url(${c.toDataURL()})`);
+    el.style.setProperty('--tide-grain-size', `${(N * cell).toFixed(3)}px`);
+  }
+
+  function initTide() {
+    const pp = $('[data-pp].is-tide');
+    if (!pp) return;
+    const lead = $('.pp-lead', pp), hero = $('.pp-hero', pp), tide = $('.pp-tide', pp);
+    const cap = $('.pp-cap', pp), more = $('.pp-more', pp), hint = $('.pp-hint', pp);
+    if (!lead || !hero || !tide || !more) return;
+    const copy = $('.pp-copy', hero), frame = $('.pp-frame', hero);
+    tide.innerHTML = '<i class="pp-tide-rim"></i><i class="pp-tide-body"></i>';
+    tideGrain(pp);
+    on(document, 'evz:theme', () => tideGrain(pp));
+    onLeave(() => { silkCover.on = false; jump = null; });
+
+    // V: the screen; hill: the hill's own height; R: how far you scroll while
+    // it rises; s0: how far a main screen taller than the screen scrolls first
+    let V = 0, hill = 0, R = 1, s0 = 0, maskKey = '', p = -1, rs = 0;
+    function measure() {
+      rs = 0;
+      V = pp.clientHeight;
+      const W = window.innerWidth;
+      hill = Math.round(Math.min(V, W * 0.55));
+      R = Math.round(V * 0.9);
+      hero.style.top = '0px';
+      const hh = hero.offsetHeight;
+      lead.style.height = (hh + R) + 'px';   // a sticky thing only travels inside its parent's content
+      const pin = Math.min(0, V - hh);
+      hero.style.top = pin + 'px';
+      s0 = -pin;
+      // the rows land in the middle of the screen when they fit, else just
+      // under the top bar, and keep clear of the player at the bottom
+      const kids = [...more.children];
+      const bar = $('.top');
+      const below = Math.round((bar ? bar.getBoundingClientRect().bottom : 80) + 26);
+      const pt = kids.length ? parseFloat(getComputedStyle(kids[0]).paddingTop) || 0 : 0;
+      const cb = kids.length ? kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top - pt : 0;
+      const room = V - below - 110;
+      const gap = (cb <= room ? Math.round(below + (room - cb) / 2) : below) - pt;
+      more.style.marginTop = -(Math.min(hh, V) - gap) + 'px';
+      more.style.minHeight = (V - gap) + 'px';
+      tide.style.height = (V + hill + 2) + 'px';
+      const key = W + 'x' + V + 'x' + hill;
+      if (key !== maskKey) {
+        maskKey = key;
+        const [body, rim] = tideMasks(W, V + hill + 2, hill);
+        tide.style.setProperty('--hill', body);
+        tide.style.setProperty('--rim', rim);
+      }
+      tide.style.visibility = 'visible';
+      p = -1;
+      place();
+    }
+    function place() {
+      const s = pp.scrollTop;
+      const q = clamp((s - s0) / R, 0, 1);
+      if (hint) hint.classList.toggle('is-off', s > 4);
+      if (cap) cap.style.opacity = Math.max(smooth(0.8, 1, q), s0 > 0 ? clamp(s / 60, 0, 1) : 0).toFixed(3);
+      if (q === p) return;
+      p = q;
+      // the hill: from just under the screen to just over it, so its body covers all
+      tide.style.transform = `translate3d(0, ${(V * (1 - q) - hill * q).toFixed(1)}px, 0)`;
+      // the main screen sinks back and dims as it goes under
+      const k = smooth(0, 1, q);
+      hero.style.transform = q > 0 ? `translate3d(0, ${(-k * V * 0.06).toFixed(1)}px, 0)` : '';
+      [copy, frame].forEach((el) => {
+        if (!el) return;
+        el.style.opacity = q > 0 ? (1 - 0.7 * k).toFixed(3) : '';
+        if (q > 0) el.style.transition = 'opacity 0s, translate 1.1s var(--ease)';
+      });
+      hero.style.visibility = q >= 1 ? 'hidden' : '';
+      hero.style.pointerEvents = q > 0.5 ? 'none' : '';
+      // the rows come up on the hill
+      const inn = smooth(0.45, 0.92, q);
+      more.style.opacity = inn < 1 ? inn.toFixed(3) : '';
+      more.style.transform = inn < 1 ? `translate3d(0, ${((1 - inn) * 46).toFixed(1)}px, 0)` : '';
+      more.style.pointerEvents = inn < 0.5 ? 'none' : '';
+      silkCover.on = q >= 1;   // nothing of the silk shows, so it can rest
+    }
+    // # links and deep links land on the rows as they will sit, hill up
+    jump = (t) => {
+      if (!more.contains(t)) return false;
+      const was = more.style.transform;
+      more.style.transform = '';
+      const y = t.getBoundingClientRect().top - pp.getBoundingClientRect().top + pp.scrollTop - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+      more.style.transform = was;
+      pp.scrollTop = Math.max(0, y);
+      place();
+      return true;
+    };
+
+    measure();
+    on(pp, 'scroll', place, { passive: true });
+    const again = () => { if (!rs) rs = requestAnimationFrame(measure); };
+    on(window, 'resize', again);
+    const ro = new ResizeObserver(again);
+    ro.observe(hero);
+    [...more.children].forEach((c) => ro.observe(c));
+    onLeave(() => { ro.disconnect(); cancelAnimationFrame(rs); });
+    const id = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (id && more.contains(id)) { jump(id); on(window, 'load', () => jump(id)); }
   }
 
   // small sounds for everything you can press
@@ -2317,7 +2530,7 @@ void main() {
       });
       if (hash.length > 1) {
         const t = document.getElementById(decodeURIComponent(hash.slice(1)));
-        if (t) t.scrollIntoView();
+        if (t && !(jump && jump(t))) t.scrollIntoView();
       }
       requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('is-booting')));
     }
@@ -2368,6 +2581,8 @@ void main() {
     soundButtons();
     initPills();
     initScroll();
+    initGallery();
+    initTide();
     initAbout();
     initProjects();
   }

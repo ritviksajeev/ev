@@ -1864,6 +1864,101 @@ html.js.is-booting .pp-copy > *, html.js.is-booting .pp-frame, html.js.is-bootin
 html.js.is-return.is-booting .pp-copy > *, html.js.is-return.is-booting .pp-frame, html.js.is-return.is-booting .pp-sec { transition: none; }
 body[data-page="product"] .player { position: fixed; z-index: 20; }
 
+/* --------------------------------------------
+   A project page, scrolled (after the 21st.dev
+   "scroll gradient reveal" the user picked): the
+   main screen holds still while a soft hill of
+   the page colour rises from the bottom over it,
+   and the rows come up on the hill. js: initTide
+   sizes it all and moves it with the scroll.
+   -------------------------------------------- */
+.pp.is-tide { padding-top: 0; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; }
+.pp-lead { position: relative; z-index: 0; }
+.pp.is-tide .pp-hero {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  padding: calc(var(--pad) + 96px) 0 calc(var(--pad) + 104px);
+  will-change: transform;
+}
+.pp-hint {   /* the same drip as the projects page */
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad) + 22px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-size: 23px;
+  color: var(--faint);
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+html.js.is-booting .pp-hint, .pp-hint.is-off { opacity: 0; }
+.pp-hint span { width: 1px; height: 38px; background: linear-gradient(rgb(var(--fg)), transparent); transform-origin: top; animation: pj-drip 2s var(--ease-io) infinite; }
+
+/* the hill: a soft rim of light running ahead of a body in the page colour,
+   with the silk's own film grain on it. Both shapes are masks js draws once */
+.pp-tide {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 200vh;
+  z-index: 1;
+  pointer-events: none;
+  visibility: hidden;   /* until js has sized it */
+  will-change: transform;
+}
+.pp-tide > i { position: absolute; inset: 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.pp-tide-rim { background: rgba(var(--fg), 0.26); -webkit-mask-image: var(--rim); mask-image: var(--rim); }
+.pp-tide-body, .pp-cap {
+  background-color: var(--bg);
+  background-image: var(--tide-grain, none);
+  background-size: var(--tide-grain-size, 128px);
+}
+.pp-tide-body { -webkit-mask-image: var(--hill); mask-image: var(--hill); }
+.pp-more { position: relative; z-index: 2; padding-bottom: calc(var(--pad) + 120px); }
+.pp-cap {   /* once the hill is up, the rows fade out under the top bar */
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--pad) + 96px);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--pad) + 40px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(var(--pad) + 40px), transparent);
+}
+
+/* a few screens of the project in the frame, taking turns like the home
+   page's "what's new" card (js: initGallery) */
+.pp-gal { position: relative; aspect-ratio: 16 / 9; overflow: visible; }
+.pp-gal-i { position: absolute; inset: 0; overflow: hidden; }
+.pp-gal-i img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  translate: 0 4%;
+  scale: 1.04;
+  transition: opacity 0.7s ease, translate 1s var(--ease), scale 1.2s var(--ease);
+}
+.pp-gal-i.is-on img { opacity: 1; translate: 0 0; scale: 1; }
+.pp-gal-i.is-out img { opacity: 0; translate: 0 -3%; scale: 0.98; }
+.pp-gal-dots { position: absolute; right: -7px; top: calc(100% + 9px); display: flex; gap: 4px; }
+.pp-gal-dots button { width: 18px; height: 18px; display: grid; place-items: center; }
+.pp-gal-dots button::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--faint);
+  transition: background 0.3s ease, width 0.5s var(--ease);
+}
+.pp-gal-dots button[aria-selected="true"]::before { background: var(--text-c); width: 14px; }
+
 @media (max-width: 860px) {
   .pp { padding-top: calc(var(--pad) + 84px); padding-bottom: calc(var(--pad) + 110px); }
   .pp { -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--pad) + 36px), #000 calc(var(--pad) + 80px)); mask-image: linear-gradient(180deg, transparent calc(var(--pad) + 36px), #000 calc(var(--pad) + 80px)); }
@@ -1872,6 +1967,10 @@ body[data-page="product"] .player { position: fixed; z-index: 20; }
   .pp-rows li { grid-template-columns: 40px 1fr; gap: 4px 12px; }
   .pp-rows .pp-d { grid-column: 2; }
   body[data-page="product"] .player { bottom: calc(var(--pad) + env(safe-area-inset-bottom)); }
+  .pp.is-tide { padding-top: 0; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; }
+  .pp.is-tide .pp-hero { min-height: 100svh; align-content: center; padding: calc(var(--pad) + 84px) 0 calc(var(--pad) + 96px); }
+  .pp-cap { height: calc(var(--pad) + 80px); -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--pad) + 36px), transparent); mask-image: linear-gradient(180deg, #000 calc(var(--pad) + 36px), transparent); }
+  .pp-gal-dots { right: auto; left: -7px; }
 }
 
 /* --------------------------------------------

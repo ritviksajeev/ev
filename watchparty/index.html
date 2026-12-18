@@ -12,11 +12,11 @@
   <meta property="og:title" content="Watchparty · EvZero"/>
   <meta property="og:description" content="Watchparty keeps a video in sync for everyone: play, pause and seek together. YouTube and Twitch here, the rest with the extension."/>
   <meta property="og:url" content="https://evzero.org/watchparty/"/>
-  <meta property="og:image" content="https://evzero.org/assets/og.png"/>
+  <meta property="og:image" content="https://evzero.org/assets/og.png?v=4"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:image" content="https://evzero.org/assets/og.png"/>
+  <meta name="twitter:image" content="https://evzero.org/assets/og.png?v=4"/>
   <script>(function(d){var h=d.documentElement,t,n,r;h.classList.add('js','is-booting');
     try{t=localStorage.getItem('evz-theme')}catch(e){}
     if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/v4.css?v=4.15"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.16"/>
 </head>
 <body data-page="product">
 
@@ -71,69 +71,76 @@
     </div>
   </header>
 
-  <main class="pp" data-pp>
+  <main class="pp is-tide" data-pp>
 
-    <section class="pp-hero">
-      <div class="pp-copy">
-        <a class="pp-crumb" href="../projects/">projects</a>
-        <h1 class="pp-name keep-case" style="--fit:10">Watchparty</h1>
-        <p class="pp-line">watch together, in sync.</p>
-        <p class="pp-meta"><span class="pp-chip">live</span><span>youtube · twitch</span><span>extension</span></p>
-        <div class="pp-cta"><a class="pill" data-pill href="#room">start watching</a><a class="pp-link" href="#ext">get the extension</a></div>
-      </div>
-      <div class="pp-frame" aria-hidden="true"><span data-sticker="watchparty"></span></div>
-    </section>
+    <div class="pp-lead">
+      <section class="pp-hero">
+        <div class="pp-copy">
+          <a class="pp-crumb" href="../projects/">projects</a>
+          <h1 class="pp-name keep-case" style="--fit:10">Watchparty</h1>
+          <p class="pp-line">watch together, in sync.</p>
+          <p class="pp-meta"><span class="pp-chip">live</span><span>youtube · twitch</span><span>extension</span></p>
+          <div class="pp-cta"><a class="pill" data-pill href="#room">start watching</a><a class="pp-link" href="#ext">get the extension</a></div>
+        </div>
+        <div class="pp-frame" aria-hidden="true"><span data-sticker="watchparty"></span></div>
+        <p class="pp-hint" aria-hidden="true">scroll<span></span></p>
+      </section>
+    </div>
+    <div class="pp-tide" aria-hidden="true"></div>
+    <div class="pp-cap" aria-hidden="true"></div>
 
-    <section class="pp-sec" id="room" aria-labelledby="h-room">
-      <h2 class="pp-h" id="h-room">room</h2>
-      <div class="pp-box">
-        <input id="input-name" class="pp-input" placeholder="your name" maxlength="24" spellcheck="false" aria-label="Your name"/>
-        <div class="pp-row">
-          <button id="btn-create" class="pill" data-pill type="button">start a room</button>
-          <span class="pp-or">or</span>
-          <input id="input-room" class="pp-input" placeholder="room code" maxlength="12" spellcheck="false" aria-label="Room code"/>
-          <button id="btn-join" class="pp-btn" type="button">join</button>
-        </div>
-        <div class="wp-status" id="room-status" role="status" aria-live="polite">
-          <span class="status-dot idle"></span>
-          <span class="status-text">not connected</span>
-          <span class="peer-chips" id="peer-chips"></span>
-        </div>
-        <div class="pp-row wp-link hidden" id="room-link">
-          <code id="share-url"></code>
-          <button id="btn-copy" class="pp-btn" type="button">copy</button>
-          <button id="btn-leave" class="pp-btn" type="button">leave</button>
-        </div>
-        <div class="pp-box hidden" id="player-panel">
+    <div class="pp-more">
+      <section class="pp-sec" id="room" aria-labelledby="h-room">
+        <h2 class="pp-h" id="h-room">room</h2>
+        <div class="pp-box">
+          <input id="input-name" class="pp-input" placeholder="your name" maxlength="24" spellcheck="false" aria-label="Your name"/>
           <div class="pp-row">
-            <input id="input-url" class="pp-input" placeholder="paste a youtube or twitch link" spellcheck="false" aria-label="Video link"/>
-            <button id="btn-load" class="pp-btn" type="button">load</button>
+            <button id="btn-create" class="pill" data-pill type="button">start a room</button>
+            <span class="pp-or">or</span>
+            <input id="input-room" class="pp-input" placeholder="room code" maxlength="12" spellcheck="false" aria-label="Room code"/>
+            <button id="btn-join" class="pp-btn" type="button">join</button>
           </div>
-          <div class="player-host hidden" id="player-host"><div id="player-mount"></div></div>
-          <div class="player-err hidden" id="player-err"></div>
+          <div class="wp-status" id="room-status" role="status" aria-live="polite">
+            <span class="status-dot idle"></span>
+            <span class="status-text">not connected</span>
+            <span class="peer-chips" id="peer-chips"></span>
+          </div>
+          <div class="pp-row wp-link hidden" id="room-link">
+            <code id="share-url"></code>
+            <button id="btn-copy" class="pp-btn" type="button">copy</button>
+            <button id="btn-leave" class="pp-btn" type="button">leave</button>
+          </div>
+          <div class="pp-box hidden" id="player-panel">
+            <div class="pp-row">
+              <input id="input-url" class="pp-input" placeholder="paste a youtube or twitch link" spellcheck="false" aria-label="Video link"/>
+              <button id="btn-load" class="pp-btn" type="button">load</button>
+            </div>
+            <div class="player-host hidden" id="player-host"><div id="player-mount"></div></div>
+            <div class="player-err hidden" id="player-err"></div>
+          </div>
         </div>
-      </div>
-    </section>
-    <section class="pp-sec" id="ext" aria-labelledby="h-ext">
-      <h2 class="pp-h" id="h-ext">extension</h2>
-      <div class="pp-box">
-        <p class="pp-d">for netflix and the rest.</p>
-        <div class="pp-row">
-          <a class="pp-btn" href="https://github.com/ritviksajeev/ev/releases/latest/download/evzero-watchparty.zip">download for chrome</a>
-          <button class="pp-text-btn" type="button" id="btn-how">install steps</button>
+      </section>
+      <section class="pp-sec" id="ext" aria-labelledby="h-ext">
+        <h2 class="pp-h" id="h-ext">extension</h2>
+        <div class="pp-box">
+          <p class="pp-d">for netflix and the rest.</p>
+          <div class="pp-row">
+            <a class="pp-btn" href="https://github.com/ritviksajeev/ev/releases/latest/download/evzero-watchparty.zip">download for chrome</a>
+            <button class="pp-text-btn" type="button" id="btn-how">install steps</button>
+          </div>
+          <ol class="pp-rows hidden" id="install-how">
+          <li><span class="pp-n">01</span><span class="pp-t">unzip</span><span class="pp-d">the downloaded file.</span></li>
+          <li><span class="pp-n">02</span><span class="pp-t">load it</span><span class="pp-d">open <code>chrome://extensions</code>, developer mode, load unpacked.</span></li>
+          <li><span class="pp-n">03</span><span class="pp-t">watch</span><span class="pp-d">open the video, click the icon.</span></li>
+          </ol>
         </div>
-        <ol class="pp-rows hidden" id="install-how">
-        <li><span class="pp-n">01</span><span class="pp-t">unzip</span><span class="pp-d">the downloaded file.</span></li>
-        <li><span class="pp-n">02</span><span class="pp-t">load it</span><span class="pp-d">open <code>chrome://extensions</code>, developer mode, load unpacked.</span></li>
-        <li><span class="pp-n">03</span><span class="pp-t">watch</span><span class="pp-d">open the video, click the icon.</span></li>
-        </ol>
-      </div>
-    </section>
+      </section>
 
-    <footer class="pp-foot">
-      <nav aria-label="More"><a href="../projects/">all projects</a></nav>
-      <span>built from zero.</span>
-    </footer>
+      <footer class="pp-foot">
+        <nav aria-label="More"><a href="../projects/">all projects</a></nav>
+        <span>built from zero.</span>
+      </footer>
+    </div>
 
     <!-- Bottom right: the player -->
     <div class="player" data-player aria-label="Music player">
@@ -147,7 +154,7 @@
     </div>
   </main>
   <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
-  <script src="../js/v4.js?v=4.15"></script>
+  <script src="../js/v4.js?v=4.16"></script>
   <script src="../js/watchparty.js?v=4"></script>
   <script src="../js/player-web.js?v=3.5"></script>
 </body>

@@ -12,11 +12,11 @@
   <meta property="og:title" content="Spice · EvZero"/>
   <meta property="og:description" content="Spice is an overlay for your games: crosshairs, images and input visualizers on any monitor. For Windows."/>
   <meta property="og:url" content="https://evzero.org/spice/"/>
-  <meta property="og:image" content="https://evzero.org/assets/og-spice.png"/>
+  <meta property="og:image" content="https://evzero.org/assets/og-spice.png?v=4"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:image" content="https://evzero.org/assets/og-spice.png"/>
+  <meta name="twitter:image" content="https://evzero.org/assets/og-spice.png?v=4"/>
   <script>(function(d){var h=d.documentElement,t,n,r;h.classList.add('js','is-booting');
     try{t=localStorage.getItem('evz-theme')}catch(e){}
     if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/v4.css?v=4.15"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.16"/>
 </head>
 <body data-page="product">
 
@@ -71,33 +71,40 @@
     </div>
   </header>
 
-  <main class="pp" data-pp>
+  <main class="pp is-tide" data-pp>
 
-    <section class="pp-hero">
-      <div class="pp-copy">
-        <a class="pp-crumb" href="../projects/">projects</a>
-        <h1 class="pp-name keep-case" style="--fit:5">Spice</h1>
-        <p class="pp-line">an overlay for your games.</p>
-        <p class="pp-meta"><span class="pp-chip">alpha</span><span>v0.1.3</span><span>windows x64</span><span>115 mb</span></p>
-        <div class="pp-cta"><a class="pill" data-pill href="https://github.com/ritviksajeev/spice/releases/download/v0.1.3-alpha/Spice-v0.1.3-alpha-win-x64.zip">download</a><a class="pp-link" href="https://github.com/ritviksajeev/spice" rel="noopener" target="_blank">source ↗</a></div>
-        <p class="pp-note">alpha password: <code>alphatest1</code></p>
-      </div>
-      <div class="pp-frame" aria-hidden="true"><span data-sticker="spice"></span></div>
-    </section>
+    <div class="pp-lead">
+      <section class="pp-hero">
+        <div class="pp-copy">
+          <a class="pp-crumb" href="../projects/">projects</a>
+          <h1 class="pp-name keep-case" style="--fit:5">Spice</h1>
+          <p class="pp-line">an overlay for your games.</p>
+          <p class="pp-meta"><span class="pp-chip">alpha</span><span>v0.1.3</span><span>windows x64</span><span>115 mb</span></p>
+          <div class="pp-cta"><a class="pill" data-pill href="https://github.com/ritviksajeev/spice/releases/download/v0.1.3-alpha/Spice-v0.1.3-alpha-win-x64.zip">download</a><a class="pp-link" href="https://github.com/ritviksajeev/spice" rel="noopener" target="_blank">source ↗</a></div>
+          <p class="pp-note">alpha password: <code>alphatest1</code></p>
+        </div>
+        <div class="pp-frame" aria-hidden="true"><span data-sticker="spice"></span></div>
+        <p class="pp-hint" aria-hidden="true">scroll<span></span></p>
+      </section>
+    </div>
+    <div class="pp-tide" aria-hidden="true"></div>
+    <div class="pp-cap" aria-hidden="true"></div>
 
-    <section class="pp-sec" id="what" aria-labelledby="h-what">
-      <h2 class="pp-h" id="h-what">what it does</h2>
-      <ol class="pp-rows">
-        <li><span class="pp-n">01</span><span class="pp-t">crosshairs</span><span class="pp-d">six presets, or your own image.</span></li>
-        <li><span class="pp-n">02</span><span class="pp-t">your stuff</span><span class="pp-d">logos and gifs, pinned where you want.</span></li>
-        <li><span class="pp-n">03</span><span class="pp-t">any monitor</span><span class="pp-d">sits on the screen you play on.</span></li>
-      </ol>
-    </section>
+    <div class="pp-more">
+      <section class="pp-sec" id="what" aria-labelledby="h-what">
+        <h2 class="pp-h" id="h-what">what it does</h2>
+        <ol class="pp-rows">
+          <li><span class="pp-n">01</span><span class="pp-t">crosshairs</span><span class="pp-d">six presets, or your own image.</span></li>
+          <li><span class="pp-n">02</span><span class="pp-t">your stuff</span><span class="pp-d">logos and gifs, pinned where you want.</span></li>
+          <li><span class="pp-n">03</span><span class="pp-t">any monitor</span><span class="pp-d">sits on the screen you play on.</span></li>
+        </ol>
+      </section>
 
-    <footer class="pp-foot">
-      <nav aria-label="More"><a href="../projects/">all projects</a></nav>
-      <span>built from zero.</span>
-    </footer>
+      <footer class="pp-foot">
+        <nav aria-label="More"><a href="../projects/">all projects</a></nav>
+        <span>built from zero.</span>
+      </footer>
+    </div>
 
     <!-- Bottom right: the player -->
     <div class="player" data-player aria-label="Music player">
@@ -111,6 +118,6 @@
     </div>
   </main>
   <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
-  <script src="../js/v4.js?v=4.15"></script>
+  <script src="../js/v4.js?v=4.16"></script>
 </body>
 </html>

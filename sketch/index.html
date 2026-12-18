@@ -12,11 +12,11 @@
   <meta property="og:title" content="Sketch Fighter · EvZero"/>
   <meta property="og:description" content="Sketch Fighter turned a stage drawn on paper into a fighting game level. Discontinued."/>
   <meta property="og:url" content="https://evzero.org/sketch/"/>
-  <meta property="og:image" content="https://evzero.org/assets/og.png"/>
+  <meta property="og:image" content="https://evzero.org/assets/og.png?v=4"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:image" content="https://evzero.org/assets/og.png"/>
+  <meta name="twitter:image" content="https://evzero.org/assets/og.png?v=4"/>
   <script>(function(d){var h=d.documentElement,t,n,r;h.classList.add('js','is-booting');
     try{t=localStorage.getItem('evz-theme')}catch(e){}
     if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/v4.css?v=4.15"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.16"/>
 </head>
 <body data-page="product">
 
@@ -71,39 +71,46 @@
     </div>
   </header>
 
-  <main class="pp is-gone" data-pp>
+  <main class="pp is-gone is-tide" data-pp>
 
-    <section class="pp-hero">
-      <div class="pp-copy">
-        <a class="pp-crumb" href="../projects/">projects</a>
-        <h1 class="pp-name keep-case" style="--fit:7">Sketch Fighter</h1>
-        <p class="pp-line">draw a stage, then fight on it.</p>
-        <p class="pp-meta"><span class="pp-chip">discontinued</span><span>prototype</span><span>web</span></p>
-        <p class="pp-note">no longer playable. here’s how it worked.</p>
-      </div>
-      <div class="pp-frame" aria-hidden="true"><span data-sticker="sketch"></span></div>
-    </section>
+    <div class="pp-lead">
+      <section class="pp-hero">
+        <div class="pp-copy">
+          <a class="pp-crumb" href="../projects/">projects</a>
+          <h1 class="pp-name keep-case" style="--fit:7">Sketch Fighter</h1>
+          <p class="pp-line">draw a stage, then fight on it.</p>
+          <p class="pp-meta"><span class="pp-chip">discontinued</span><span>prototype</span><span>web</span></p>
+          <p class="pp-note">no longer playable. here’s how it worked.</p>
+        </div>
+        <div class="pp-frame" aria-hidden="true"><span data-sticker="sketch"></span></div>
+        <p class="pp-hint" aria-hidden="true">scroll<span></span></p>
+      </section>
+    </div>
+    <div class="pp-tide" aria-hidden="true"></div>
+    <div class="pp-cap" aria-hidden="true"></div>
 
-    <section class="pp-sec" id="how" aria-labelledby="h-how">
-      <h2 class="pp-h" id="h-how">how it worked</h2>
-      <ol class="pp-rows">
-        <li><span class="pp-n">01</span><span class="pp-t">draw it</span><span class="pp-d">ground in black, platforms in blue, hazards in red.</span></li>
-        <li><span class="pp-n">02</span><span class="pp-t">snap it</span><span class="pp-d">a photo of the card became the stage.</span></li>
-        <li><span class="pp-n">03</span><span class="pp-t">fight on it</span><span class="pp-d">you against the cpu, seconds later.</span></li>
-      </ol>
-    </section>
-    <section class="pp-sec" id="samples" aria-labelledby="h-samples">
-      <h2 class="pp-h" id="h-samples">samples</h2>
-      <div class="pp-shots">
-        <figure class="pp-shot"><img src="../assets/projects/sketch-card.webp" alt="A hand drawn stage on an index card: black ground, blue platforms and red spikes" width="1200" height="900" loading="lazy" decoding="async"/><figcaption>drawn on a card.</figcaption></figure>
-        <figure class="pp-shot"><img src="../assets/projects/sketch-fight.webp" alt="The same stage in the game, with two fighters on it" width="1280" height="720" loading="lazy" decoding="async"/><figcaption>the same stage, in the game.</figcaption></figure>
-      </div>
-    </section>
+    <div class="pp-more">
+      <section class="pp-sec" id="how" aria-labelledby="h-how">
+        <h2 class="pp-h" id="h-how">how it worked</h2>
+        <ol class="pp-rows">
+          <li><span class="pp-n">01</span><span class="pp-t">draw it</span><span class="pp-d">ground in black, platforms in blue, hazards in red.</span></li>
+          <li><span class="pp-n">02</span><span class="pp-t">snap it</span><span class="pp-d">a photo of the card became the stage.</span></li>
+          <li><span class="pp-n">03</span><span class="pp-t">fight on it</span><span class="pp-d">you against the cpu, seconds later.</span></li>
+        </ol>
+      </section>
+      <section class="pp-sec" id="samples" aria-labelledby="h-samples">
+        <h2 class="pp-h" id="h-samples">samples</h2>
+        <div class="pp-shots">
+          <figure class="pp-shot"><img src="../assets/projects/sketch-card.webp" alt="A hand drawn stage on an index card: black ground, blue platforms and red spikes" width="1200" height="900" loading="lazy" decoding="async"/><figcaption>drawn on a card.</figcaption></figure>
+          <figure class="pp-shot"><img src="../assets/projects/sketch-fight.webp" alt="The same stage in the game, with two fighters on it" width="1280" height="720" loading="lazy" decoding="async"/><figcaption>the same stage, in the game.</figcaption></figure>
+        </div>
+      </section>
 
-    <footer class="pp-foot">
-      <nav aria-label="More"><a href="../projects/">all projects</a></nav>
-      <span>built from zero.</span>
-    </footer>
+      <footer class="pp-foot">
+        <nav aria-label="More"><a href="../projects/">all projects</a></nav>
+        <span>built from zero.</span>
+      </footer>
+    </div>
 
     <!-- Bottom right: the player -->
     <div class="player" data-player aria-label="Music player">
@@ -117,6 +124,6 @@
     </div>
   </main>
   <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
-  <script src="../js/v4.js?v=4.15"></script>
+  <script src="../js/v4.js?v=4.16"></script>
 </body>
 </html>
