@@ -2198,6 +2198,13 @@ void main() {
       groups.forEach((g, i) => {
         let art = '';
         const key = cards[i].dataset.key;
+        // a card with a real picture: the frame's dashed edge over the picture
+        const shot = $('.pj-shot', cards[i]);
+        if (shot) {
+          g.style.setProperty('--face', frame('', 'none', live(i) ? 0.42 : 0.26) + `, url("${shot.src}")`);
+          g.style.setProperty('--back', frame('', back, 0.3));
+          return;
+        }
         if (LOGOS[key]) {
           // the project's mark, flat in the text colour with its touch of iris;
           // a discontinued one is greyed right down

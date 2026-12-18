@@ -1559,6 +1559,10 @@ body[data-page="projects"] { overflow-x: hidden; overflow-y: auto; }
 .pj-art svg { width: 34%; height: auto; overflow: visible; color: var(--text-c); transition: rotate 0.7s var(--spring), scale 0.7s var(--spring); }
 .pj-link:hover .pj-art svg { rotate: -6deg; scale: 1.06; }
 .pj-link:hover .pj-frame { border-color: rgba(var(--fg), 0.6); }
+/* a card with a real picture of the project instead of its mark */
+.pj-frame.has-shot { overflow: hidden; }
+.pj-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 0.8s var(--ease); }
+.pj-link:hover .pj-shot { scale: 1.03; }
 .pj-name { font-size: 34px; line-height: 0.9; }
 .pj-meta { font-size: 22px; color: var(--dim); }
 .pj-blurb { font-size: 25px; line-height: 0.95; color: var(--dim); }
