@@ -232,7 +232,8 @@
       const url = new URL(location.href);
       url.searchParams.set('riot', `${acc.name}#${acc.tag}`);
       url.hash = '';
-      history.replaceState(null, '', url);
+      // only while this page is still the one showing (pages swap in place)
+      if (page.isConnected) history.replaceState(history.state, '', url);
 
       const rrById = new Map(((hist && hist.data) || []).map((h) => [h.match_id, h.mmr_change_to_last_game]));
       let ranked = true;

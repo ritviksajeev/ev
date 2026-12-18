@@ -11,10 +11,28 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const html = document.documentElement;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reduce Motion (on by default on a lot of iPads) used to stop the whole site
+  // dead. Everything still moves with it on, just slower: calm only sets the pace.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const SCRIPT_SRC = (document.currentScript || document.querySelector('script[src*="v4.js"]') || { src: location.href }).src;
+
+  // Pages swap in place (see initNav) instead of loading a new document,
+  // so what a page hooks onto window or document is tied to it, and let
+  // go of when it leaves: on() listens until then, onLeave() tidies up.
+  let page = { ac: new AbortController(), bye: [], metals: [] };
+  const on = (target, type, fn, opts) => target.addEventListener(type, fn,
+    Object.assign(typeof opts === 'boolean' ? { capture: opts } : Object.assign({}, opts), { signal: page.ac.signal }));
+  const onLeave = (fn) => page.bye.push(fn);
+  function leavePage() {
+    const old = page;
+    page = { ac: new AbortController(), bye: [], metals: [] };
+    old.ac.abort();
+    old.bye.forEach((fn) => { try { fn(); } catch (e) { /* already gone */ } });
+    old.metals.forEach((m) => m.kill());
+  }
+  let navTo = (href) => { location.href = href; };   // initNav makes this swap pages in place
 
   // --------------------------------------------
   // Project marks: flat, thick rounded lines in
@@ -77,7 +95,7 @@
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
   function shine() {
     const mark = $('[data-mark]');
-    if (!mark || reduceMotion) return;
+    if (!mark) return;
     mark.classList.remove('is-shining');
     void mark.offsetWidth;   // restart the animation
     mark.classList.add('is-shining');
@@ -154,15 +172,15 @@
       const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
       let smooth = 0, last = start;
       function frame(now) {
-        const t = now - start;
-        const dt = Math.min(0.05, (now - last) / 1000);
+        const t = Math.max(0, now - start);   // a frame's time can be a hair before start
+        const dt = clamp((now - last) / 1000, 0, 0.05);
         last = now;
         const ready = loaded() >= 1 || t > GIVE_UP;
         // while waiting it creeps toward 90%; once ready it eases to the top
         const goal = ready ? 1.02 : Math.min(0.9, 0.3 + 0.5 * loaded() + t / 12000);
         smooth += (goal - smooth) * (1 - Math.exp(-dt * (ready ? 6 : 3)));
         const shown = Math.min(1, smooth, ease(Math.min(1, t / MIN)));
-        svg.evzFill(shown);
+        svg.evzFill(Math.max(0, shown));
         if (shown >= 1) done();
         else requestAnimationFrame(frame);
       }
@@ -178,7 +196,6 @@
       setTimeout(() => html.classList.add('is-ready'), 1500);
     };
     const ask = !html.classList.contains('is-return');   // a fresh visit: ask about sound
-    if (reduceMotion) { if (ask) await gate(null); finish(); return; }
     if (!art || !ask) {
       // no logo to draw (or you have seen it already): wait briefly for the
       // fonts so nothing jumps, then let the page in
@@ -222,8 +239,8 @@ precision highp float;
 precision mediump float;
 #endif
 
-uniform vec3 u_colors[8];
-uniform vec4 u_scene;      // resolution.xy, time, colour count
+uniform sampler2D u_pal;   // the palette, worked out once in js (see silkRamp)
+uniform vec4 u_scene;      // resolution.xy, time, unused
 uniform vec4 u_shape;      // scale, intensity, paramA, warp
 uniform vec4 u_surface;    // detail, contrast, brightness, saturation
 uniform vec4 u_finish;     // hue, vignette, blur, grain
@@ -232,7 +249,6 @@ uniform vec4 u_space;      // offset.xy, pointer.xy
 
 #define u_resolution u_scene.xy
 #define u_time u_scene.z
-#define u_colorCount u_scene.w
 #define u_scale u_shape.x
 #define u_intensity u_shape.y
 #define u_contrast u_surface.y
@@ -244,7 +260,6 @@ uniform vec4 u_space;      // offset.xy, pointer.xy
 #else
 #define u_seed mod(u_transform.x, 31.0)
 #endif
-#define u_oklab u_transform.w
 #define u_offset u_space.xy
 
 float grainHash(vec2 p) {
@@ -253,51 +268,8 @@ float grainHash(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-vec3 srgbToLinear(vec3 c) {
-  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
-}
-vec3 linearToSrgb(vec3 c) {
-  return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-}
-vec3 linToOklab(vec3 c) {
-  float l = 0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b;
-  float m = 0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b;
-  float s = 0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b;
-  l = pow(max(l, 0.0), 1.0 / 3.0);
-  m = pow(max(m, 0.0), 1.0 / 3.0);
-  s = pow(max(s, 0.0), 1.0 / 3.0);
-  return vec3(
-    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s);
-}
-vec3 oklabToLin(vec3 c) {
-  float l = c.x + 0.3963377774 * c.y + 0.2158037573 * c.z;
-  float m = c.x - 0.1055613458 * c.y - 0.0638541728 * c.z;
-  float s = c.x - 0.0894841775 * c.y - 1.2914855480 * c.z;
-  l = l * l * l; m = m * m * m; s = s * s * s;
-  return vec3(
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s);
-}
-vec3 mixColour(vec3 a, vec3 b, float t) {
-  if (u_oklab > 0.5) {
-    vec3 la = linToOklab(srgbToLinear(a));
-    vec3 lb = linToOklab(srgbToLinear(b));
-    return clamp(linearToSrgb(oklabToLin(mix(la, lb, t))), 0.0, 1.0);
-  }
-  return mix(a, b, t);
-}
 vec3 palette(float x) {
-  float n = max(u_colorCount - 1.0, 1.0);
-  float f = clamp(x, 0.0, 1.0) * n;
-  vec3 col = u_colors[0];
-  for (int i = 0; i < 7; i++) {
-    if (float(i) < n)
-      col = mixColour(col, u_colors[i + 1], smoothstep(0.0, 1.0, clamp(f - float(i), 0.0, 1.0)));
-  }
-  return col;
+  return texture2D(u_pal, vec2(clamp(x, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, 0.5)).rgb;
 }
 vec3 shade(vec2 p, float t) {
   vec2 q = p * 1.6;
@@ -328,6 +300,49 @@ void main() {
     grain: 0.175, seed: 1581, oklab: 1, offsetX: -0.23, offsetY: 0, timeScale: 0.309,
   };
 
+  // The palette blends the theme's greys in OKLab. Working that out for every
+  // pixel, every frame, was most of the shader's cost (and enough to stall an
+  // iPad), so it is worked out once here, 256 steps, into a lookup texture.
+  function silkRamp(set) {
+    const lin = (c) => (c < 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const srgb = (c) => (c < 0.0031308 ? c * 12.92 : 1.055 * Math.pow(Math.max(c, 0), 1 / 2.4) - 0.055);
+    const cbrt = (v) => Math.pow(Math.max(v, 0), 1 / 3);
+    const toLab = (c) => {
+      const [r, g, b] = c.map(lin);
+      const l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+      const m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+      const q = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q,
+        1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q,
+        0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q];
+    };
+    const fromLab = ([L, A, B]) => {
+      const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+      const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+      const q = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3;
+      return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q,
+        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q].map((v) => clamp(srgb(v), 0, 1));
+    };
+    const blend = (a, b, t) => {
+      const la = toLab(a), lb = toLab(b);
+      return fromLab(la.map((v, i) => v + (lb[i] - v) * t));
+    };
+    const cols = [0, 1, 2, 3].map((i) => set.slice(i * 3, i * 3 + 3));
+    const n = cols.length - 1;
+    const out = new Uint8Array(256 * 4);
+    for (let k = 0; k < 256; k++) {
+      const f = (k / 255) * n;
+      let col = cols[0];
+      for (let i = 0; i < n; i++) {
+        const t = clamp(f - i, 0, 1);
+        col = blend(col, cols[i + 1], t * t * (3 - 2 * t));
+      }
+      out.set([col[0] * 255 + 0.5, col[1] * 255 + 0.5, col[2] * 255 + 0.5, 255].map((v) => v | 0), k * 4);
+    }
+    return out;
+  }
+
   function initSilk() {
     const canvas = $('.bg-silk');
     if (!canvas) return;
@@ -356,27 +371,36 @@ void main() {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const u = (n) => gl.getUniformLocation(prog, n);
-    const uni = { colors: u('u_colors'), scene: u('u_scene') };
+    const uni = { scene: u('u_scene') };
     gl.uniform4f(u('u_shape'), SILK.scale, SILK.intensity, 0.5, 0);
     gl.uniform4f(u('u_surface'), 2.4, SILK.contrast, SILK.brightness, SILK.saturation);
     gl.uniform4f(u('u_finish'), 0, 0, 0, SILK.grain);
     gl.uniform4f(u('u_transform'), SILK.seed, 0, 0, SILK.oklab);
     gl.uniform4f(u('u_space'), SILK.offsetX, SILK.offsetY, 0, 0);
 
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(u('u_pal'), 0);
+    const ramps = {};
     const colours = () => {
-      const set = html.getAttribute('data-theme') === 'light' ? SILK.light : SILK.dark;
-      const c = new Float32Array(24);
-      c.set(set);
-      for (let i = 12; i < 24; i += 3) c.set(set.slice(3, 6), i);
-      gl.uniform3fv(uni.colors, c);
+      const theme = html.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (!ramps[theme]) ramps[theme] = silkRamp(SILK[theme]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, ramps[theme]);
     };
     colours();
+
+    // how many pixels it draws: up to two million, fewer if the device
+    // can't keep up (see the loop), so the page never bogs down
+    let budget = 2000000;
 
     function size() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       let w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       let h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-      const k = Math.min(1, Math.sqrt(2000000 / (w * h)));   // keep it under two million pixels
+      const k = Math.min(1, Math.sqrt(budget / (w * h)));
       w = Math.max(1, Math.round(w * k));
       h = Math.max(1, Math.round(h * k));
       if (canvas.width !== w || canvas.height !== h) {
@@ -389,8 +413,8 @@ void main() {
     let last = 0, raf = 0;
     const t0 = performance.now();
     function draw(now) {
-      const secs = reduceMotion ? 6 : (now - t0) / 1000;
-      gl.uniform4f(uni.scene, canvas.width, canvas.height, secs * SILK.timeScale, 4);
+      const secs = ((now - t0) / 1000) * (calm ? 0.5 : 1);
+      gl.uniform4f(uni.scene, canvas.width, canvas.height, secs * SILK.timeScale, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
@@ -403,17 +427,31 @@ void main() {
       rs = setTimeout(() => { size(); draw(performance.now()); }, 120);
     });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); canvas.remove(); });
-    if (reduceMotion) return;
 
+    // it aims for 30fps (plenty for silk this slow). If frames keep coming
+    // in late, the GPU is struggling: draw fewer pixels (it is soft anyway)
+    let frames = 0, span = 0;
+    const settle = performance.now() + 2500;   // the page is still loading before this
     const loop = (t) => {
       raf = requestAnimationFrame(loop);
-      if (t - last < 33) return;   // 30fps is plenty for silk this slow
+      if (t - last < 33) return;
+      const gap = last ? Math.min(t - last, 250) : 33;
       last = t;
       draw(t);
+      if (t < settle) return;
+      frames++;
+      span += gap;
+      if (frames < 40) return;
+      if (span / frames > 52 && budget > 260000) { budget *= 0.6; size(); }
+      frames = 0;
+      span = 0;
     };
     raf = requestAnimationFrame(loop);
     document.addEventListener('visibilitychange', () => {
       cancelAnimationFrame(raf);
+      last = 0;
+      frames = 0;
+      span = 0;
       if (!document.hidden) raf = requestAnimationFrame(loop);
     });
   }
@@ -425,15 +463,15 @@ void main() {
   function initMark() {
     const mark = $('[data-mark]');
     const img = $('[data-mark] .mark-art');
-    if (!img || !fine || reduceMotion) return;
+    if (!img || !fine) return;
     mark.addEventListener('pointerenter', () => { if (!html.classList.contains('is-booting')) shine(); });
-    window.addEventListener('pointermove', (e) => {
+    on(window, 'pointermove', (e) => {
       const x = e.clientX / window.innerWidth - 0.5;
       const y = e.clientY / window.innerHeight - 0.5;
       img.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
       img.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg');
     }, { passive: true });
-    document.addEventListener('pointerleave', () => {
+    on(document, 'pointerleave', () => {
       img.style.setProperty('--ry', '0deg');
       img.style.setProperty('--rx', '0deg');
     });
@@ -466,7 +504,7 @@ void main() {
         const r = btn.getBoundingClientRect();
         html.style.setProperty('--vx', (r.left + r.width / 2) + 'px');
         html.style.setProperty('--vy', (r.top + r.height / 2) + 'px');
-        if (document.startViewTransition && !reduceMotion) {
+        if (document.startViewTransition) {
           html.classList.add('is-theming');
           const vt = document.startViewTransition(() => apply(next));
           vt.ready.catch(() => {});   // a skipped transition is fine: the theme still changes
@@ -474,7 +512,7 @@ void main() {
         } else apply(next);
       });
     }
-    sys.addEventListener('change', (e) => {
+    on(sys, 'change', (e) => {
       let saved = null;
       try { saved = localStorage.getItem('evz-theme'); } catch (err) { /* ignore */ }
       if (!saved) apply(e.matches ? 'light' : 'dark');
@@ -492,7 +530,11 @@ void main() {
   // library. It draws the thin rim of the glass
   // menu and fills the little bottom left words.
   // --------------------------------------------
-  const METAL_FS = `precision mediump float;
+  const METAL_FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 u_res;
 uniform float u_time;
 uniform float u_px;
@@ -517,6 +559,15 @@ float metal(float x) {
 void main() {
   vec2 sz = u_res / u_px;                                    // css px
   vec2 c = gl_FragCoord.xy / u_px - 0.5 * sz;
+  float a = 1.0;
+  if (u_ring > 0.0) {   // a rim: work out where it is first, and skip the empty middle
+    float r = 0.5 * min(sz.x, sz.y);
+    if (u_corner > 0.0) r = min(u_corner, r);
+    float sd = length(max(abs(c) - (0.5 * sz - r), 0.0)) - r;
+    float aa = 1.0 / u_px;
+    a = (1.0 - smoothstep(-aa, 0.0, sd)) * smoothstep(-u_ring - aa, -u_ring, sd);
+    if (a <= 0.0) { gl_FragColor = vec4(0.0); return; }
+  }
   vec2 q = c / sz.y;
   float t = u_time;
   float d = q.x * 0.55 + q.y * 1.25;                         // diagonal bands
@@ -526,14 +577,6 @@ void main() {
   vec3 col = vec3(metal(d + k), metal(d), metal(d - k * 1.4));
   col.b += 0.05 * (0.5 - q.y);
   col = clamp(u_tone.x + u_tone.y * col, 0.0, 1.0);
-  float a = 1.0;
-  if (u_ring > 0.0) {
-    float r = 0.5 * min(sz.x, sz.y);
-    if (u_corner > 0.0) r = min(u_corner, r);
-    float sd = length(max(abs(c) - (0.5 * sz - r), 0.0)) - r;
-    float aa = 1.0 / u_px;
-    a = (1.0 - smoothstep(-aa, 0.0, sd)) * smoothstep(-u_ring - aa, -u_ring, sd);
-  }
   gl_FragColor = vec4(col * a, a);
 }`;
 
@@ -546,13 +589,14 @@ void main() {
     metalLast = now;
     metals.forEach((m) => {
       m.speed += (m.target - m.speed) * (1 - Math.exp(-8 * dt));
-      m.time += dt * m.speed;
+      m.time += dt * m.speed * (calm ? 0.55 : 1);
+      if (m.time > 3600) m.time -= 3600;   // keep the clock small so the shader stays exact
       m.draw();
     });
   }
   let metalBound = false;
   function metalStart() {
-    if (reduceMotion || metalRaf) return;
+    if (metalRaf) return;
     metalRaf = requestAnimationFrame(metalTick);
     if (metalBound) return;
     metalBound = true;
@@ -617,9 +661,24 @@ void main() {
       canvas.dispatchEvent(new Event('metal:lost'));
     });
     // a size change (the menu widening, the theme) redraws at once, even when still
-    new ResizeObserver(() => m.draw()).observe(canvas);
-    document.addEventListener('evz:theme', () => m.draw());
+    const ro = new ResizeObserver(() => m.draw());
+    ro.observe(canvas);
+    const redraw = () => m.draw();
+    document.addEventListener('evz:theme', redraw);
     m.free = () => { const i = metals.indexOf(m); if (i >= 0) metals.splice(i, 1); };
+    // its page is leaving: stop, and hand the context back now (browsers
+    // keep only a few alive, and the first to go would be the silk's)
+    let dead = false;
+    m.kill = () => {
+      if (dead) return;
+      dead = true;
+      m.free();
+      ro.disconnect();
+      document.removeEventListener('evz:theme', redraw);
+      const lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+    };
+    page.metals.push(m);
     metals.push(m);
     m.draw();
     metalStart();
@@ -710,7 +769,7 @@ void main() {
       layout();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
       let rs;
-      window.addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(layout, 150); });
+      on(window, 'resize', () => { clearTimeout(rs); rs = setTimeout(layout, 150); });
       el.addEventListener('pointerenter', () => { m.target = 1.2; });
       el.addEventListener('pointerleave', () => { m.target = m.rest; });
     });
@@ -730,7 +789,6 @@ void main() {
     btn.addEventListener('click', (e) => {
       set(!menu.classList.contains('is-open'));
       if (metal) metal.kick();
-      if (reduceMotion) return;
       // a soft splash of light from where it was pressed
       const r = btn.getBoundingClientRect();
       const dot = document.createElement('span');
@@ -740,8 +798,8 @@ void main() {
       btn.appendChild(dot);
       setTimeout(() => dot.remove(), 650);
     });
-    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) set(false); });
-    document.addEventListener('keydown', (e) => {
+    on(document, 'click', (e) => { if (!menu.contains(e.target)) set(false); });
+    on(document, 'keydown', (e) => {
       if (e.key === 'Escape' && menu.classList.contains('is-open')) { set(false); btn.focus(); }
     });
   }
@@ -755,8 +813,8 @@ void main() {
     const btn = $('.else-btn', box);
     const set = (open) => { box.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
     btn.addEventListener('click', (e) => { e.stopPropagation(); set(!box.classList.contains('is-open')); });
-    document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    on(document, 'click', (e) => { if (!box.contains(e.target)) set(false); });
+    on(document, 'keydown', (e) => { if (e.key === 'Escape') set(false); });
   }
 
   // --------------------------------------------
@@ -780,6 +838,7 @@ void main() {
     const more = $('[data-more]');
     const dots = $('.feed-dots', feed);
     let cur = -1, timer = 0, paused = false;
+    onLeave(() => clearTimeout(timer));
 
     dots.innerHTML = FEED.map((f, i) =>
       `<button type="button" role="tab" aria-label="${f.title}" aria-selected="false" data-i="${i}"></button>`).join('');
@@ -814,7 +873,6 @@ void main() {
     }
     function schedule() {
       clearTimeout(timer);
-      if (reduceMotion) return;
       timer = setTimeout(() => { if (!paused && !document.hidden) show(cur + 1); schedule(); }, 6500);
     }
     dots.addEventListener('click', (e) => {
@@ -863,7 +921,7 @@ void main() {
         const d = dust.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
-      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      if (ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {});
       return ac;
     }
     function tone(type, f0, f1, t, dur, peak, attack) {
@@ -1006,7 +1064,7 @@ void main() {
     const pp = $('[data-pp]');
     if (!pp) return;
     pp.tabIndex = -1;
-    document.addEventListener('keydown', (e) => {
+    on(document, 'keydown', (e) => {
       const a = document.activeElement;
       if (a === document.body || a === html || a === null) pp.focus({ preventScroll: true });
     }, true);
@@ -1028,6 +1086,7 @@ void main() {
     html.classList.add('has-sb');
 
     let cur = el.scrollTop, target = cur, raf = 0, last = 0;
+    onLeave(() => cancelAnimationFrame(raf));
     function step(now) {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -1038,14 +1097,13 @@ void main() {
     }
     function glide(y) {
       target = clamp(y, 0, max());
-      if (reduceMotion) { cur = target; setTop(cur); return; }
       if (!raf) { cur = el.scrollTop; last = performance.now(); raf = requestAnimationFrame(step); }
     }
     // anything else that scrolls the page (keys, drags, scrollTo) wins
-    (win ? window : el).addEventListener('scroll', () => { if (!raf) cur = target = el.scrollTop; paint(); }, { passive: true });
+    on(win ? window : el, 'scroll', () => { if (!raf) cur = target = el.scrollTop; paint(); }, { passive: true });
 
     if (fine) {
-      (win ? window : el).addEventListener('wheel', (e) => {
+      on(win ? window : el, 'wheel', (e) => {
         if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         // a scrollable thing inside the page keeps its own wheel
         for (let n = e.target; n && n !== el && n !== document.body; n = n.parentElement) {
@@ -1058,7 +1116,7 @@ void main() {
       }, { passive: false });
     }
     // # links on the page glide to their section
-    document.addEventListener('click', (e) => {
+    on(document, 'click', (e) => {
       const a = e.target.closest && e.target.closest('a[href^="#"]');
       if (!a || a.getAttribute('href').length < 2) return;
       const to = document.getElementById(a.getAttribute('href').slice(1));
@@ -1113,8 +1171,9 @@ void main() {
     });
     // the page growing or shrinking (the spiral's track, a panel opening) redraws the pill
     const ro = new ResizeObserver(() => paint());
+    onLeave(() => ro.disconnect());
     (win ? [$('main') || document.body] : [...el.children]).forEach((c) => ro.observe(c));
-    window.addEventListener('resize', paint);
+    on(window, 'resize', paint);
     paint();
     rail.classList.remove('is-busy');
   }
@@ -1142,6 +1201,9 @@ void main() {
         if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) hovered = null;
       });
     }
+  }
+  // the sound button in the top bar (every page brings its own)
+  function soundButtons() {
     $$('[data-sound]').forEach((b) => b.addEventListener('click', () => {
       if (Sound.on) { Sound.play('off'); Sound.set(false); }
       else { Sound.set(true); Sound.play('toggle'); }
@@ -1150,19 +1212,65 @@ void main() {
   }
 
   // --------------------------------------------
-  // Player (Primal): six songs from /assets/music,
-  // all at the same loudness. It keeps its place
-  // (song, time, playing) from page to page.
+  // Player (Primal): a small radio. Six songs from
+  // /assets/music, all at the same loudness, in a
+  // shuffled order that runs on the clock, so
+  // everyone hears the same song at the same time
+  // and you tune in wherever it has got to, fading
+  // in. Skips move only your own dial. Pages swap
+  // in place (see initNav), so it plays straight
+  // through them. It fades out while the tab is
+  // hidden and back in, live, when you return.
   // --------------------------------------------
   const MUSIC = new URL('../assets/music/', SCRIPT_SRC).href;
   const TRACKS = [
-    { code: 'A1', title: 'ALL THE LOVE', artist: 'Kanye West', file: 'all-the-love', len: 229 },
-    { code: 'A2', title: 'Loser', artist: 'Tame Impala', file: 'loser', len: 223 },
-    { code: 'A3', title: 'Love Hangover', artist: 'JENNIE', file: 'love-hangover', len: 180 },
-    { code: 'B1', title: 'MORNING DEW', artist: 'Beyoncé', file: 'morning-dew', len: 244 },
-    { code: 'B2', title: 'SO GOOD', artist: 'Charlie Jeer', file: 'so-good', len: 154 },
-    { code: 'B3', title: 'VOGUE', artist: 'Don Toliver', file: 'vogue', len: 188 },
+    { code: 'A1', title: 'ALL THE LOVE', artist: 'Kanye West', file: 'all-the-love', len: 229.224 },
+    { code: 'A2', title: 'Loser', artist: 'Tame Impala', file: 'loser', len: 223.104 },
+    { code: 'A3', title: 'Love Hangover', artist: 'JENNIE', file: 'love-hangover', len: 180.144 },
+    { code: 'B1', title: 'MORNING DEW', artist: 'Beyoncé', file: 'morning-dew', len: 243.96 },
+    { code: 'B2', title: 'SO GOOD', artist: 'Charlie Jeer', file: 'so-good', len: 154.056 },
+    { code: 'B3', title: 'VOGUE', artist: 'Don Toliver', file: 'vogue', len: 187.944 },
   ];
+  const ON_AIR = Date.UTC(2026, 0, 1) / 1000;          // the station's clock starts here
+  const PASS = TRACKS.reduce((s, t) => s + t.len, 0);   // one run through all six
+  const VOLUME = 0.72;
+
+  // the order of pass n, shuffled the same way for everyone
+  function passOrder(n) {
+    let a = Math.imul(n, 2654435761) >>> 0;
+    const rnd = () => {   // mulberry32
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), a | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const o = TRACKS.map((_, i) => i);
+    for (let i = o.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [o[i], o[j]] = [o[j], o[i]];
+    }
+    return o;
+  }
+  function pass(n) {
+    const o = passOrder(n), before = passOrder(n - 1);
+    if (o[0] === before[before.length - 1]) [o[0], o[1]] = [o[1], o[0]];   // never one song twice running
+    return o;
+  }
+  // what is on at station time s: the song, how far in, when it started
+  function onAir(s) {
+    const n = Math.floor(s / PASS);
+    let off = s - n * PASS;
+    const o = pass(n);
+    for (let k = 0; k < o.length; k++) {
+      const len = TRACKS[o[k]].len;
+      if (off < len || k === o.length - 1) return { i: o[k], pos: clamp(off, 0, len), start: s - off, len };
+      off -= len;
+    }
+    return null;
+  }
+
+  // what the rest of the page can ask of the player: a quick fade before a full page load
+  const radio = { out: () => 0 };
 
   function initPlayer() {
     const box = $('[data-player]');
@@ -1174,15 +1282,32 @@ void main() {
     const srEl = $('[data-sr]', box);
     const el = new Audio();
     el.preload = 'none';
-    let index = 0, want = false, resumeAt = 0, waiting = false;
     const fmt = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('evz-player') || 'null');
-      if (saved && TRACKS[saved.i]) { index = saved.i; resumeAt = saved.t || 0; want = !!saved.p; }
-    } catch (e) { /* nothing saved */ }
+    // Your dial: the station's time plus your own offset (skips move it).
+    // A pause holds it where it was; anything else (a hidden tab, a page
+    // left and opened again) lets it run on, like a radio left on in the
+    // next room.
+    const KEY = 'evz-radio';
+    let skew = 0, held = null, want = false, savedAt = 0;
+    const restore = () => {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+        if (s) { skew = +s.skew || 0; held = typeof s.held === 'number' ? s.held : null; want = !!s.want; }
+      } catch (e) { /* nothing saved */ }
+    };
+    const save = () => {
+      savedAt = Date.now();
+      try { sessionStorage.setItem(KEY, JSON.stringify({ skew, held, want })); } catch (e) { /* private mode */ }
+    };
+    restore();
+    const clock = () => Date.now() / 1000 - ON_AIR;
+    const dial = () => (held != null ? held : clock() + skew);
+    const setDial = (d) => { if (held != null) held = d; else skew = d - clock(); };
 
-    function load() {
+    let slot = onAir(dial()), index = -1, seekTo = null, seekAt = 0;
+    function load() {   // put the song the dial is on into the player
+      index = slot.i;
       const t = TRACKS[index];
       el.src = MUSIC + t.file + '.mp3';
       const one = `<span>${t.code}. <b>${t.title}</b> &middot; ${t.artist} &middot;</span>`;
@@ -1190,77 +1315,232 @@ void main() {
       marquee.innerHTML = half + half;
       if (srEl) srEl.textContent = `Track ${t.code}: ${t.title} by ${t.artist}`;
       totalEl.textContent = fmt(t.len);
-      nowEl.textContent = fmt(resumeAt);
       if ('mediaSession' in navigator) {
         try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: 'evzero.org' }); } catch (e) { /* older browsers */ }
       }
     }
+    // line the player up with the dial: the right song, at the right second
+    function tune() {
+      slot = onAir(dial());
+      if (slot.i !== index) load();
+      if (el.readyState >= 1) {
+        if (Math.abs(el.currentTime - slot.pos) > 1.2) el.currentTime = Math.min(slot.pos, Math.max(0, el.duration - 0.5));
+        seekTo = null;
+      } else {
+        seekTo = slot.pos;
+        seekAt = performance.now();
+      }
+      nowEl.textContent = fmt(slot.pos);
+    }
+
+    // Fades run on a Web Audio gain: the only volume an iPhone or iPad lets
+    // a page change. Without Web Audio they use the element's own volume.
+    let gain = null, env = { from: 0, to: 0, t0: 0, t1: 0 }, stepper = 0;
+    function route() {
+      if (gain) return;
+      const ac = Sound.wake();
+      if (!ac || !ac.createMediaElementSource) return;
+      try {
+        const src = ac.createMediaElementSource(el);
+        gain = ac.createGain();
+        gain.gain.value = 0;
+        src.connect(gain);
+        gain.connect(ac.destination);
+        el.volume = 1;
+      } catch (e) { gain = null; }
+    }
+    function level() {   // where the fade is right now
+      if (!gain) return el.volume;
+      const t = gain.context.currentTime;
+      if (t >= env.t1) return env.to;
+      return env.from + (env.to - env.from) * Math.max(0, (t - env.t0) / (env.t1 - env.t0));
+    }
+    function fade(to, secs) {
+      const from = level();
+      const len = Math.max(0.01, secs);
+      if (gain) {
+        const g = gain.gain, t = gain.context.currentTime;
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(from, t);
+        g.linearRampToValueAtTime(to, t + len);
+        env = { from, to, t0: t, t1: t + len };
+        return;
+      }
+      clearInterval(stepper);
+      const t0 = performance.now();
+      stepper = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / (len * 1000));
+        el.volume = clamp(from + (to - from) * k, 0, 1);
+        if (k >= 1) clearInterval(stepper);
+      }, 30);
+    }
+
+    let fading = false, jumping = false, stopT = 0, waiting = false, tries = 0;
     function ui() {
-      const on = !el.paused;
+      const on = !el.paused && !fading;
       box.classList.toggle('is-playing', on);
       playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     }
-    // a page opened without a touch may not be allowed to play yet: the first touch starts it
+    // the browser wants a touch first (a page opened without one): the next one starts it
+    const TOUCH = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'];
     function later() {
       if (waiting) return;
       waiting = true;
       const go = () => {
         waiting = false;
-        ['pointerdown', 'keydown'].forEach((t) => document.removeEventListener(t, go, true));
-        if (want && Sound.on && el.paused) start();
+        TOUCH.forEach((t) => document.removeEventListener(t, go, true));
+        if (want && Sound.on && !document.hidden) start(1.2);
       };
-      ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, go, true));
+      TOUCH.forEach((t) => document.addEventListener(t, go, true));
     }
-    function start() {
-      el.volume = 0.72;
-      const p = el.play();
-      if (p) p.catch(later);
+    // play from the dial, fading in from wherever the volume is now
+    function start(secs) {
+      clearTimeout(stopT);
+      fading = false;
+      jumping = false;
+      if (held != null) { skew = held - clock(); held = null; }   // a pause carries on where it stopped
+      // let it play like music (through the silent switch on an iPhone);
+      // hiding the tab still stops it, below
+      if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari */ } }
+      route();
+      const ac = gain && gain.context;
+      if (!gain && el.paused) el.volume = 0;
+      tune();
+      const go = ++tries;
+      const playing = el.play();
+      // the audio clock has to be running as well, or the music plays silently
+      const live = new Promise((ok, no) => {
+        if (!ac || ac.state === 'running') { ok(); return; }
+        ac.resume().then(() => (ac.state === 'running' ? ok() : no()), no);
+        setTimeout(() => (ac.state === 'running' ? ok() : no()), 900);
+      });
+      Promise.all([playing, live]).then(() => {
+        if (go !== tries) return;
+        fade(VOLUME, secs);
+        ui();
+      }).catch(() => {
+        if (go !== tries) return;
+        el.pause();
+        later();
+      });
+      ui();
+      save();
     }
+    function stop(secs) {   // fade out, then pause
+      clearTimeout(stopT);
+      tries++;
+      if (el.paused) { fading = false; ui(); return; }
+      fading = true;
+      fade(0, secs);
+      stopT = setTimeout(() => { el.pause(); fading = false; ui(); }, secs * 1000 + 60);
+      ui();
+    }
+
     function play() {
       want = true;
-      if (Sound.on) start();
+      save();
+      if (Sound.on) start(0.8);
       else Sound.set(true);   // pressing play is a yes to sound; the hook below starts it
     }
-    function pause() { want = false; el.pause(); }
-    function go(dir) {
-      const was = !el.paused;
-      if (!(dir < 0 && el.currentTime > 3)) index = (index + dir + TRACKS.length) % TRACKS.length;
-      resumeAt = 0;
-      load();
-      if (was || (dir > 0 && want && Sound.on)) start();
+    function pause() {
+      want = false;
+      held = dial();
+      save();
+      stop(0.35);
+    }
+    function skip(dir) {
+      const d = dial(), now = onAir(d);
+      let to = now.start + now.len + 0.05;                       // the next song
+      if (dir < 0) {
+        to = d - now.start > 3 ? now.start + 0.05                // back to the top of this one
+          : onAir(now.start - 0.05).start + 0.05;                // or the one before it
+      }
+      setDial(to);
+      save();
+      if (el.paused || fading) { tune(); return; }
+      fade(0, 0.2);   // a quick dip, then the new song fades up
+      jumping = true;   // (the old song still plays under the dip: it mustn't pull the dial back)
+      clearTimeout(stopT);
+      stopT = setTimeout(() => start(0.5), 220);
     }
 
     el.addEventListener('play', ui);
     el.addEventListener('pause', ui);
-    el.addEventListener('timeupdate', () => { nowEl.textContent = fmt(el.currentTime); });
     el.addEventListener('loadedmetadata', () => {
-      totalEl.textContent = fmt(el.duration);
-      if (resumeAt) { el.currentTime = Math.min(resumeAt, Math.max(0, el.duration - 2)); resumeAt = 0; }
+      if (seekTo == null) return;
+      const lag = held != null ? 0 : (performance.now() - seekAt) / 1000;   // the radio kept going while it loaded
+      el.currentTime = Math.min(seekTo + lag, Math.max(0, el.duration - 0.5));
+      seekTo = null;
     });
-    el.addEventListener('ended', () => go(1));
+    el.addEventListener('timeupdate', () => {
+      nowEl.textContent = fmt(el.currentTime);
+      // listening keeps the dial in step with what you actually hear
+      if (!el.paused && !el.seeking && !jumping && seekTo == null && held == null) {
+        skew = slot.start + el.currentTime - clock();
+        if (Date.now() - savedAt > 2000) save();
+      }
+    });
+    el.addEventListener('ended', () => {
+      setDial(slot.start + slot.len + 0.05);   // on to the next song on the dial
+      save();
+      if (want && Sound.on && !document.hidden) start(0.25);
+    });
     Sound.onChange((on, opts) => {
-      if (opts.music) want = true;
-      if (!on) el.pause();
-      else if (want && el.paused) start();
-    });
-    window.addEventListener('pagehide', () => {
-      try { sessionStorage.setItem('evz-player', JSON.stringify({ i: index, t: el.currentTime || resumeAt, p: want })); } catch (e) { /* private mode */ }
+      if (opts.music) { want = true; held = null; save(); }   // "continue" at the door: tune in, live
+      if (!on) stop(0.4);
+      else if (want) start(opts.music ? 2.4 : 0.8);
     });
 
-    playBtn.addEventListener('click', () => (el.paused ? play() : pause()));
-    $('[data-next]', box).addEventListener('click', () => go(1));
-    $('[data-prev]', box).addEventListener('click', () => go(-1));
+    // away from the tab (another tab, another app, the phone locked): fade
+    // out and stop. Back: tune in again where the radio has got to
+    let away = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        // a phone may stop the page's timers soon after it is hidden: fade quicker there
+        if (!el.paused && !fading) { away = true; stop(fine ? 0.6 : 0.2); }
+        save();
+      } else if (away) {
+        away = false;
+        if (want && Sound.on) start(1.5);
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (!el.paused && !fading) away = true;
+      save();
+      clearTimeout(stopT);
+      el.pause();
+    });
+    // back to a page the browser kept (the back arrow from another site):
+    // tune in live, never from where that page last was
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      restore();
+      away = false;
+      if (want && Sound.on) start(1.2);
+      else tune();
+    });
+
+    playBtn.addEventListener('click', () => (el.paused || fading ? play() : pause()));
+    $('[data-next]', box).addEventListener('click', () => skip(1));
+    $('[data-prev]', box).addEventListener('click', () => skip(-1));
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.setActionHandler('play', play);
         navigator.mediaSession.setActionHandler('pause', pause);
-        navigator.mediaSession.setActionHandler('nexttrack', () => go(1));
-        navigator.mediaSession.setActionHandler('previoustrack', () => go(-1));
+        navigator.mediaSession.setActionHandler('nexttrack', () => skip(1));
+        navigator.mediaSession.setActionHandler('previoustrack', () => skip(-1));
       } catch (e) { /* not supported */ }
     }
+    radio.out = () => {
+      if (el.paused || fading) return 0;
+      stop(0.25);
+      return 270;
+    };
+
     load();
-    // moving between pages with the music on: carry on where it was
-    if (want && Sound.on && html.classList.contains('is-return')) start();
+    nowEl.textContent = fmt(slot.pos);
+    // a page reached by a full load from another page of the site: carry on
+    if (want && Sound.on && html.classList.contains('is-return')) start(1.4);
     initFold(box);
   }
 
@@ -1376,7 +1656,7 @@ void main() {
       cz.style.setProperty('--grain-size', `${(N * cell).toFixed(3)}px`);
     }
     grain();
-    document.addEventListener('evz:theme', grain);
+    on(document, 'evz:theme', grain);
 
     // a ring shaped displacement map around the splash, drawn once per tap
     function waterMap(cx, cy, w, h, wave) {
@@ -1433,16 +1713,8 @@ void main() {
       if (stk) stk.animate(
         [{ opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
           { opacity: 0, transform: `translateY(${fs * 0.07}px) scale(0.8)`, filter: `blur(${fs * 0.03}px)` }],
-        { duration: reduceMotion ? 1 : 750, easing: 'cubic-bezier(0.45, 0, 0.7, 0.2)', fill: 'forwards' }
+        { duration: 750, easing: 'cubic-bezier(0.45, 0, 0.7, 0.2)', fill: 'forwards' }
       );
-
-      if (reduceMotion) {
-        glass.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, fill: 'forwards' });
-        name.classList.add('is-revealed');
-        who.classList.add('is-revealed');
-        setTimeout(reveal, 20);
-        return;
-      }
 
       // the face and name wobble in rings around the splash, then settle
       const nr = who.getBoundingClientRect();
@@ -1562,8 +1834,8 @@ void main() {
     initResume();
 
     const stk = $('[data-ab-sticker] img');
-    if (!stk || !fine || reduceMotion) return;
-    window.addEventListener('pointermove', (e) => {
+    if (!stk || !fine) return;
+    on(window, 'pointermove', (e) => {
       const x = e.clientX / window.innerWidth - 0.5;
       const y = e.clientY / window.innerHeight - 0.5;
       stk.style.setProperty('--ry', (x * 18).toFixed(2) + 'deg');
@@ -1595,7 +1867,7 @@ void main() {
         html.classList.remove('cv-open');
         if (location.hash === '#resume') history.replaceState(null, '', location.pathname + location.search);
         if (opener) opener.focus({ preventScroll: true });
-      }, reduceMotion ? 0 : 280);
+      }, 280);
     }
 
     $$('[data-cv-open]').forEach((b) => b.addEventListener('click', () => open(b)));
@@ -1604,7 +1876,7 @@ void main() {
     dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });  // outside the panel
 
     const fromHash = () => { if (location.hash === '#resume') open($('[data-cv-open]')); };
-    window.addEventListener('hashchange', fromHash);
+    on(window, 'hashchange', fromHash);
     if (location.hash === '#resume') {
       // let the page arrive first
       const go = () => setTimeout(fromHash, 350);
@@ -1613,6 +1885,7 @@ void main() {
           if (!html.classList.contains('is-booting')) { mo.disconnect(); go(); }
         });
         mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+        onLeave(() => mo.disconnect());
       } else go();
     }
   }
@@ -1680,7 +1953,7 @@ void main() {
     });
     stage.insertBefore(helix, capBox);
 
-    let mode = reduceMotion ? 'list' : 'spiral';
+    let mode = 'spiral';
     try { mode = sessionStorage.getItem('evz-pj-view') || mode; } catch (e) { /* private mode */ }
 
     let vw = 0, vh = 0, top = 0, INTRO = 1, PER = 1, W = 1, H = 1, R = 1, PITCH = 1;
@@ -1742,6 +2015,7 @@ void main() {
     }
 
     let phi = 0, goalPhi = 0, intro = 0, goalIntro = 0, active = -1, last = 0, raf = 0;
+    onLeave(() => cancelAnimationFrame(raf));
     const pops = cards.map(() => ({ v: 0, vel: 0, on: false }));
     const popAt = (i) => 0.16 + i * (0.62 / N);
 
@@ -1786,7 +2060,7 @@ void main() {
       raf = 0;
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
       last = now;
-      const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 5.5);   // a soft follow, so it flows
+      const k = 1 - Math.exp(-dt * 5.5);   // a soft follow, so it flows
       phi += (goalPhi - phi) * k;
       intro += (goalIntro - intro) * k;
       let moving = Math.abs(goalPhi - phi) > 0.0004 || Math.abs(goalIntro - intro) > 0.0004;
@@ -1794,7 +2068,6 @@ void main() {
         const want = goalIntro > popAt(i) ? 1 : 0;
         if (want && !p.on) Sound.play('pop', i);
         p.on = !!want;
-        if (reduceMotion) { p.v = want; p.vel = 0; return; }
         p.vel += ((want - p.v) * 170 - p.vel * 17) * dt;
         p.v += p.vel * dt;
         if (Math.abs(want - p.v) > 0.001 || Math.abs(p.vel) > 0.001) moving = true;
@@ -1811,7 +2084,7 @@ void main() {
       if (moving) raf = requestAnimationFrame(frame);
     }
     const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
-    const goTo = (i, now) => window.scrollTo({ top: top + INTRO + i * PER, behavior: now || reduceMotion ? 'auto' : 'smooth' });
+    const goTo = (i, now) => window.scrollTo({ top: top + INTRO + i * PER, behavior: now ? 'auto' : 'smooth' });
 
     // the list: cards pop up as they scroll in
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
@@ -1822,6 +2095,7 @@ void main() {
         io.unobserve(e.target);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 }) : null;
+    if (io) onLeave(() => io.disconnect());
 
     function setMode(next, keep) {
       mode = next;
@@ -1860,7 +2134,7 @@ void main() {
       if (!g) return;
       const i = +g.dataset.i;
       if (i !== active) { goTo(i); return; }
-      if (live(i)) { location.href = href(i); return; }
+      if (live(i)) { navTo(href(i)); return; }
       g.classList.remove('is-nudge');
       void g.offsetWidth;
       g.classList.add('is-nudge');
@@ -1879,10 +2153,10 @@ void main() {
       });
     });
     views.forEach((b) => b.addEventListener('click', () => { if (b.dataset.view !== mode) setMode(b.dataset.view); }));
-    window.addEventListener('scroll', () => { if (mode === 'spiral') { read(); kick(); } }, { passive: true });
-    document.addEventListener('evz:theme', () => { if (mode === 'spiral') faces(); });
+    on(window, 'scroll', () => { if (mode === 'spiral') { read(); kick(); } }, { passive: true });
+    on(document, 'evz:theme', () => { if (mode === 'spiral') faces(); });
     let rt = 0;
-    window.addEventListener('resize', () => {
+    on(window, 'resize', () => {
       clearTimeout(rt);
       rt = setTimeout(() => {
         const was = W;
@@ -1903,18 +2177,210 @@ void main() {
     [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p && p.catch(() => {}));
   }));
 
+  // --------------------------------------------
+  // Page to page without a reload. A click on a
+  // link to another page of the site fetches it
+  // and swaps it in: the background and the player
+  // stay put, so the music plays straight through
+  // (a freshly loaded page may not play sound
+  // until it is touched again, in Safari and on
+  // every iPhone and iPad). Back and forward work
+  // as usual. Pages with scripts of their own
+  // (Watchparty, a clipped free day, a download)
+  // load the normal way.
+  // --------------------------------------------
+  function initNav() {
+    // listeners that can be let go of (page.ac) are what makes this safe
+    let signals = false;
+    try {
+      const probe = new AbortController();
+      const noop = () => {};
+      window.addEventListener('evz:probe', noop, { get signal() { signals = true; return probe.signal; } });
+      probe.abort();
+      window.removeEventListener('evz:probe', noop);
+    } catch (e) { /* an old browser */ }
+    if (!signals || !window.fetch || !window.DOMParser || !history.pushState) return;
+
+    const OWN = /(^|\/)js\/(v4|tracker)\.js(\?|$)/;      // scripts a swapped in page may bring
+    const version = (src) => (src.split('?')[1] || '');
+    const mine = version(SCRIPT_SRC);
+    // a page this can swap in: a v4 page of this very build, with no scripts but ours
+    const fits = (doc) => {
+      const v4 = doc.querySelector('script[src*="js/v4.js"]');
+      if (!v4 || !doc.body || version(v4.getAttribute('src')) !== mine) return false;
+      return Array.from(doc.body.querySelectorAll('script')).every((s) => OWN.test(s.getAttribute('src') || ''));
+    };
+    if (!fits(document)) return;   // this page has scripts of its own running: leave it the normal way
+
+    const keep = { bg: $('.bg'), player: $('[data-player]') };
+    const pages = new Map();
+    let busy = 0, here = location.pathname + location.search;
+    const soft = (url) => url.origin === location.origin
+      && !/^\/(wife|assets|js|css|server|tools)\//.test(url.pathname)
+      && !/\.(?!html?$)[a-z0-9]+$/i.test(url.pathname);   // a file (a pdf, an image) is not a page
+
+    function fetchPage(href) {
+      const key = href.split('#')[0];
+      if (!pages.has(key)) {
+        const p = fetch(key, { credentials: 'same-origin' }).then((r) => {
+          if (!r.ok || !/html/.test(r.headers.get('content-type') || '')) throw new Error('not a page');
+          return r.text().then((text) => ({ url: r.url || key, text }));
+        });
+        p.catch(() => pages.delete(key));
+        pages.set(key, p);
+        if (pages.size > 16) pages.delete(pages.keys().next().value);
+      }
+      return pages.get(key);
+    }
+    function hard(href) {   // the normal way, after a quick fade of the music
+      setTimeout(() => location.assign(href), radio.out());
+    }
+
+    async function go(href, push) {
+      const token = ++busy;
+      const url = new URL(href, location.href);
+      let got = null;
+      try { got = await fetchPage(url.href); } catch (e) { /* offline, or not a page */ }
+      if (token !== busy) return;   // another click came after this one
+      const doc = got && new DOMParser().parseFromString(got.text, 'text/html');
+      if (!doc || !fits(doc)) {
+        if (push) hard(url.href); else location.reload();
+        return;
+      }
+      const to = new URL(got.url);
+      to.hash = url.hash;
+      history.scrollRestoration = 'manual';
+      if (push) {
+        try { history.replaceState(Object.assign({}, history.state, { evzY: window.scrollY }), ''); } catch (e) { /* too many */ }
+        history.pushState({ evzY: 0 }, '', to.href);
+      } else if (to.href !== location.href) {
+        history.replaceState(history.state, '', to.href);   // it moved (say, a missing trailing slash)
+      }
+      here = location.pathname + location.search;
+      const y = push ? 0 : ((history.state && history.state.evzY) || 0);
+      const run = () => {
+        try { swap(doc, y, to.hash); } catch (e) { location.reload(); }
+      };
+      if (document.startViewTransition && !html.classList.contains('is-theming')) {
+        const vt = document.startViewTransition(run);
+        [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p && p.catch(() => {}));
+      } else {
+        html.classList.add('is-leaving');
+        setTimeout(() => { html.classList.remove('is-leaving'); run(); }, 170);
+      }
+    }
+
+    function swap(doc, y, hash) {
+      leavePage();
+      document.title = doc.title;
+      [['meta[name="description"]', 'content'], ['link[rel="canonical"]', 'href']].forEach(([sel, attr]) => {
+        const a = $(sel), b = doc.querySelector(sel);
+        if (a && b) a.setAttribute(attr, b.getAttribute(attr));
+      });
+      const body = document.body;
+      Array.from(body.attributes).forEach((at) => { if (!doc.body.hasAttribute(at.name)) body.removeAttribute(at.name); });
+      Array.from(doc.body.attributes).forEach((at) => body.setAttribute(at.name, at.value));
+      // the new page comes in the way a page reached from another one does
+      html.classList.add('is-booting', 'is-return', 'is-soft');
+      html.classList.remove('cv-open');
+
+      const next = [], scripts = [];
+      Array.from(doc.body.children).forEach((n) => {
+        if (n.matches('script')) {
+          if (!/js\/v4\.js/.test(n.getAttribute('src'))) scripts.push(n.getAttribute('src'));
+        } else if (n.matches('noscript')) {
+          /* not needed */
+        } else if (n.matches('.bg') && keep.bg) next.push(keep.bg);
+        else next.push(document.adoptNode(n));
+      });
+      // the player playing now takes the new page's (empty) player's place
+      const slotFor = keep.player && next.map((n) => (n.matches('[data-player]') ? n : n.querySelector('[data-player]'))).find(Boolean);
+      if (slotFor) {
+        const i = next.indexOf(slotFor);
+        if (i >= 0) next[i] = keep.player;
+        else slotFor.replaceWith(keep.player);
+      }
+      // out with the old; the background stays right where it is
+      Array.from(body.childNodes).forEach((n) => { if (!next.includes(n)) n.remove(); });
+      let at = body.firstChild;
+      next.forEach((n) => {
+        if (n === at) at = at.nextSibling;
+        else body.insertBefore(n, at);
+      });
+
+      window.scrollTo(0, y);
+      initPage();
+      scripts.forEach((src) => {
+        const s = document.createElement('script');
+        s.src = src;
+        body.appendChild(s);
+      });
+      if (hash.length > 1) {
+        const t = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (t) t.scrollIntoView();
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('is-booting')));
+    }
+
+    navTo = (href) => {
+      const url = new URL(href, location.href);
+      if (soft(url)) go(url.href, true);
+      else location.href = url.href;
+    };
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (!soft(url)) return;
+      if (url.pathname + url.search === location.pathname + location.search) {
+        if (url.hash) return;   // a # on this page: the glide (or the browser) has it
+        e.preventDefault();     // this very page: back to the top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      e.preventDefault();
+      go(url.href, true);
+    });
+    // start fetching as soon as a link is pointed at or pressed
+    const warm = (e) => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || (a.target && a.target !== '_self')) return;
+      const url = new URL(a.href, location.href);
+      if (soft(url) && url.pathname !== location.pathname) fetchPage(url.href).catch(() => {});
+    };
+    if (fine) document.addEventListener('pointerover', warm, { passive: true });
+    document.addEventListener('pointerdown', warm, { passive: true });
+    window.addEventListener('popstate', () => {
+      if (location.pathname + location.search === here) return;   // only the # changed
+      go(location.href, false);
+    });
+  }
+
+  // what a page sets up for itself (and again after every swap)
+  function initPage() {
+    initTheme();
+    initMark();
+    initMenu();
+    initMetalText();
+    initElse();
+    initFeed();
+    soundButtons();
+    initPills();
+    initScroll();
+    initAbout();
+    initProjects();
+  }
+
+  // old links to the tracker (/valorant/?riot=name%23tag) go to its own page
+  if (/\/valorant\/$/.test(location.pathname) && /[?&]riot=/.test(location.search)) {
+    location.replace('track/' + location.search);
+    return;
+  }
   boot();
-  initTheme();
   initSilk();
-  initMark();
-  initMenu();
-  initMetalText();
-  initElse();
-  initFeed();
   initPlayer();
   initSound();
-  initPills();
-  initScroll();
-  initAbout();
-  initProjects();
+  initPage();
+  initNav();
 })();

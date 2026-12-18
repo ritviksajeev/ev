@@ -17,20 +17,21 @@
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:image" content="https://evzero.org/assets/og.png"/>
-  <script>(function(d){var h=d.documentElement,t,n;h.classList.add('js','is-booting');
+  <script>(function(d){var h=d.documentElement,t,n,r;h.classList.add('js','is-booting');
     try{t=localStorage.getItem('evz-theme')}catch(e){}
     if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
     h.setAttribute('data-theme',t);
     if(t==='light')d.querySelector('meta[name=theme-color]').setAttribute('content','#f6f5f2');
     try{n=performance.getEntriesByType('navigation')[0]}catch(e){}
-    if(d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
+    try{r=n&&n.type==='back_forward'&&sessionStorage.getItem('evz-sound')}catch(e){}
+    if(r||d.referrer.indexOf(location.origin)===0&&!(n&&n.type==='reload'))h.classList.add('is-return');
     window.evzFailsafe=setTimeout(function(){h.classList.remove('is-booting');h.classList.add('is-ready')},7000)})(document);</script>
   <link rel="icon" type="image/png" href="../assets/favicon.png"/>
   <link rel="preload" href="../assets/fonts/Mofugu.woff2" as="font" type="font/woff2" crossorigin/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="../css/v4.css?v=4.14"/>
+  <link rel="stylesheet" href="../css/v4.css?v=4.15"/>
 </head>
 <body data-page="product">
 
@@ -116,6 +117,6 @@
     </div>
   </main>
   <noscript><style>html.is-booting .top,html.is-booting .pp *{opacity:1!important;translate:none!important}</style></noscript>
-  <script src="../js/v4.js?v=4.14"></script>
+  <script src="../js/v4.js?v=4.15"></script>
 </body>
 </html>

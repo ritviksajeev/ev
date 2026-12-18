@@ -38,7 +38,8 @@ website-evzero/
 │   └── common.css          ← frozen v2 sheet, only the sealed page still links it
 ├── js/
 │   ├── v4.js               ← every public page: theme, silk shader, liquid metal, menu, deck,
-│   │                         sound gate and click sounds, player, glass reveal, projects spiral
+│   │                         sound gate and click sounds, radio player, glass reveal, projects
+│   │                         spiral, page swaps
 │   ├── watchparty.js  player-web.js  ← the Watchparty room
 │   ├── tracker.js          ← the Valorant tracker (valorant/track)
 │   ├── clipped-free.js     ← the free day ads and key (clipped/free)
@@ -46,7 +47,7 @@ website-evzero/
 │   └── common.js           ← frozen v2 script, only the sealed page still links it
 ├── tools/
 │   ├── seal.mjs            ← encrypts a sealed page's contents (see Notes)
-│   └── serve.py            ← local preview server: no caching, 404.html for unknown paths
+│   └── serve.py            ← local preview server: no caching, 404.html for unknown paths, Range
 ├── assets/
 │   ├── favicon.png         ← the tab icon every page links to
 │   ├── og*.png             ← link-preview images (1200×630) for Discord, LinkedIn, X
@@ -104,18 +105,39 @@ stop working once it's removed; share `evzero.org/almond/` rather than the zip.
   links glide, and a thin rail with a pill replaces the browser's scrollbar.
   Project pages scroll inside `.pp` (so the top can fade under the bar).
 - Music: the player's songs are in `assets/music/` (128 kbps, evened out to
-  the same loudness), listed in `TRACKS` in `js/v4.js`.
+  the same loudness), listed in `TRACKS` in `js/v4.js` with their exact
+  lengths in seconds (the schedule depends on them: update `len` if a file
+  changes). The player is a radio: a shuffled order that runs on the clock
+  from `ON_AIR`, the same for everyone, so a visitor tunes in mid song,
+  fading in. Skips move only that visitor's dial (kept for the visit). It
+  fades out while the tab is hidden and back in, live, on return. Fades go
+  through a Web Audio gain, the only volume iPhones and iPads let a page set.
+- Pages swap in place (`initNav` in `js/v4.js`): a click on a link to another
+  v4 page fetches it and swaps the body, keeping the silk and the player, so
+  the music never stops (a freshly loaded page may not play sound until it is
+  touched, in Safari and on every iPhone and iPad). Back and forward work as
+  usual. Pages with scripts of their own besides `tracker.js` (Watchparty,
+  clipped free and download) load the normal way. Page code must hook
+  window or document with `on(...)` and clean up with `onLeave(...)`, so
+  nothing piles up from page to page.
+- Reduce Motion doesn't freeze the site (it used to, and many iPads have it
+  on): everything still moves, the silk and metal just run slower.
+- The silk's palette (OKLab blends of the theme's greys) is worked out once
+  into a 256 pixel lookup texture (`silkRamp`), not per pixel per frame, and
+  the silk draws fewer pixels by itself if a device can't keep up.
 - The player shows in full on the first page of a visit, then folds into a
   small `<` tab (`initFold` in `js/v4.js`; it builds the tab, so the pages'
   player markup is unchanged). Open or folded is remembered for the visit.
 - Preview locally with `python tools/serve.py` (port 8765). It sends
-  no-cache headers so a normal reload always shows your latest edit, and
-  serves `404.html` for missing pages like GitHub Pages does.
+  no-cache headers so a normal reload always shows your latest edit, serves
+  `404.html` for missing pages like GitHub Pages does, and answers Range
+  requests (the radio starts songs in the middle).
 - Link previews: every page carries Open Graph / Twitter tags pointing at
   `assets/og.png` (almond, clipped, Spice and Qres have their own).
 - CSS/JS links carry a `?v=` cache-buster. After editing a stylesheet or
   script, bump the number on every link to that file so visitors don't get a
-  stale cached copy next to new HTML.
+  stale cached copy next to new HTML. Keep `v4.js?v=` the same on every page:
+  a page with a different one loads the normal way instead of swapping in.
 - Sealed pages: a page can ship as just a password gate plus one encrypted
   blob (`<script id="seal">`). Everything behind the gate (markup, styles,
   script) is AES-GCM encrypted with a PBKDF2 key from the password, which is

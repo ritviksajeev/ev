@@ -301,7 +301,6 @@ html[data-theme="light"] .mode svg { rotate: 180deg; }
 }
 .gate.is-in .gate-on, .gate.is-in .gate-off, .gate.is-in .gate-hi { opacity: 1; scale: 1; }
 .gate.is-out .gate-on, .gate.is-out .gate-off, .gate.is-out .gate-hi { opacity: 0; scale: 0.96; transition: opacity 0.35s ease, scale 0.35s ease; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .gate-eq i, .snd[aria-pressed="true"] .snd-on path:last-child { animation: none; } }
 
 /* --------------------------------------------
    Menu: a liquid metal pill (after johuniq's
@@ -959,6 +958,17 @@ html.js.is-return .boot { display: none; }
 html.js.is-return.is-booting .top { opacity: 1; translate: none; transition: none; }
 html.js.is-return.is-booting .mark { transform: translateY(18px) scale(0.97); }
 html.js.is-return .mark { transition: transform 1.1s var(--ease); }
+
+/* pages swapped in place (js/v4.js initNav): the silk and the player never
+   left, so they stay lit while the new page comes in; the player keeps its
+   own layer so it doesn't ghost in the crossfade */
+html.js.is-soft.is-booting .bg-silk { opacity: 1; }
+html.js.is-soft.is-booting .player { opacity: 1; translate: none; }
+html:not(.is-theming) .player { view-transition-name: player; }
+::view-transition-old(player) { display: none; }
+::view-transition-new(player) { animation: none; }
+/* where there are no view transitions, the old page fades before the swap */
+html.is-leaving body > main { opacity: 0 !important; transition: opacity 0.16s ease !important; }
 @keyframes theme-wipe {
   from { clip-path: circle(0 at var(--vx, 100%) var(--vy, 0)); }
   to { clip-path: circle(150vmax at var(--vx, 100%) var(--vy, 0)); }
@@ -1504,14 +1514,6 @@ body[data-page="about"] .player { transition-delay: 1s; }
 /* --------------------------------------------
    Reduced motion
    -------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    transition-delay: 0s !important;
-  }
-}
 
 /* --------------------------------------------
    Projects: the big word (after ArtPill), then
@@ -1709,10 +1711,6 @@ html.js.is-return.is-booting .pj-views, html.js.is-return.is-booting .pj-title, 
   .pj-views { top: calc(var(--pad) + 46px); font-size: 23px; }
   .pj:not(.is-spiral) .pj-hero { min-height: 52svh; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pj-hint span { animation: none; }
-  .pj.is-list .pj-card { transition: none; translate: none; scale: none; }
-}
 
 /* --------------------------------------------
    A project's own page (almond, clipped, Spice,
@@ -1875,7 +1873,6 @@ body[data-page="product"] .player { position: fixed; z-index: 20; }
   .pp-rows .pp-d { grid-column: 2; }
   body[data-page="product"] .player { bottom: calc(var(--pad) + env(safe-area-inset-bottom)); }
 }
-@media (prefers-reduced-motion: reduce) { .status-dot.connecting { animation: none; } }
 
 /* --------------------------------------------
    clipped / buy: two plans side by side, the
@@ -2141,7 +2138,4 @@ html.js.is-booting .vt-head > * { opacity: 0; translate: 0 20px; }
   .vt-g { grid-template-columns: 40px 34px minmax(0, 1fr) 104px 42px; gap: 10px; font-size: 25px; }
   .vt-agent { width: 34px; height: 34px; border-radius: 8px; }
   .vt-score { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html body .player.pl-live, .pl-body, .player.is-shut .pl-body, .pl-tab svg { transition: none; }
 }
